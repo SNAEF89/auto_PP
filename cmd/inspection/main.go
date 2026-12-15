@@ -25,13 +25,11 @@ func main() {
 
 	log.Println("Connected to inspection_db")
 
-	vehicleRepo := inspection.NewVehicleRepository(db)
-	vehicleService := inspection.NewVehicleService(vehicleRepo)
-	vehicleHandler := inspection.NewVehicleHandler(vehicleService)
-
+	// Redis
 	redisClient := config.NewRedisClient()
 	defer redisClient.Close()
 
+	// Репозиторий автомобилей
 	vehicleRepo := inspection.NewVehicleRepository(db)
 
 	vehicleCache := inspection.NewRedisVehicleCache(
@@ -49,6 +47,12 @@ func main() {
 
 	log.Println("Redis vehicle cache configured")
 
+	// Репозиторий технических осмотров
+	inspectionRepo := inspection.NewInspectionRepository(db)
+	inspectionService := inspection.NewInspectionService(inspectionRepo)
+	inspectionHandler := inspection.NewInspectionHandler(inspectionService)
+
+	// Kafka Producer
 	kafkaSettings := config.LoadKafkaSettings()
 
 	producer, err := inspection.NewKafkaProducer(
@@ -64,6 +68,7 @@ func main() {
 
 	go producer.Run(context.Background())
 
+	// gRPC-сервер
 	grpcAddress := os.Getenv("INSPECTION_GRPC_LISTEN")
 	if grpcAddress == "" {
 		grpcAddress = "127.0.0.1:50051"
@@ -89,6 +94,7 @@ func main() {
 		}
 	}()
 
+	// HTTP-сервер
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("GET /health", healthHandler)
