@@ -7,6 +7,7 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"time"
 
 	"auto_PP/api/inspectionpb"
 	"auto_PP/config"
@@ -28,9 +29,25 @@ func main() {
 	vehicleService := inspection.NewVehicleService(vehicleRepo)
 	vehicleHandler := inspection.NewVehicleHandler(vehicleService)
 
-	inspectionRepo := inspection.NewInspectionRepository(db)
-	inspectionService := inspection.NewInspectionService(inspectionRepo)
-	inspectionHandler := inspection.NewInspectionHandler(inspectionService)
+	redisClient := config.NewRedisClient()
+	defer redisClient.Close()
+
+	vehicleRepo := inspection.NewVehicleRepository(db)
+
+	vehicleCache := inspection.NewRedisVehicleCache(
+		redisClient,
+		5*time.Minute,
+	)
+
+	cachedRepo := inspection.NewCachedVehicleRepository(
+		vehicleRepo,
+		vehicleCache,
+	)
+
+	vehicleService := inspection.NewVehicleService(cachedRepo)
+	vehicleHandler := inspection.NewVehicleHandler(vehicleService)
+
+	log.Println("Redis vehicle cache configured")
 
 	kafkaSettings := config.LoadKafkaSettings()
 
