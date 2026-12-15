@@ -6,6 +6,7 @@ import (
 	"net/http"
 
 	"auto_PP/config"
+	"auto_PP/internal/conclusion"
 )
 
 func main() {
@@ -17,8 +18,14 @@ func main() {
 
 	log.Println("Connected to conclusion_db")
 
+	repo := conclusion.NewConclusionRepository(db)
+	service := conclusion.NewConclusionService(repo)
+	handler := conclusion.NewConclusionHandler(service)
+
 	mux := http.NewServeMux()
+
 	mux.HandleFunc("GET /health", healthHandler)
+	handler.RegisterRoutes(mux)
 
 	log.Println("Conclusion service started on port 8082")
 
