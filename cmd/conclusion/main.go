@@ -4,14 +4,25 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+
+	"auto_PP/config"
 )
 
 func main() {
-	http.HandleFunc("/health", healthHandler)
+	db, err := config.OpenDB("conclusion_db")
+	if err != nil {
+		log.Fatal("Database connection error: ", err)
+	}
+	defer db.Close()
+
+	log.Println("Connected to conclusion_db")
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /health", healthHandler)
 
 	log.Println("Conclusion service started on port 8082")
 
-	err := http.ListenAndServe(":8082", nil)
+	err = http.ListenAndServe(":8082", mux)
 	if err != nil {
 		log.Fatal(err)
 	}
