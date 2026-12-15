@@ -11,6 +11,7 @@ import (
 
 	"auto_PP/api/inspectionpb"
 	"auto_PP/config"
+	"auto_PP/docs"
 	"auto_PP/internal/inspection"
 
 	"google.golang.org/grpc"
@@ -102,6 +103,10 @@ func main() {
 	vehicleHandler.RegisterRoutes(mux)
 	inspectionHandler.RegisterRoutes(mux)
 
+	// Swagger
+	docs.RegisterInspectionSwagger(mux)
+
+	log.Println("Swagger UI: http://localhost:8081/swagger/index.html")
 	log.Println("Inspection service started on port 8081")
 
 	err = http.ListenAndServe(":8081", mux)

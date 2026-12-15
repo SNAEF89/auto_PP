@@ -1,0 +1,172 @@
+openapi: 3.0.3
+
+info:
+  title: Сервис формирования заключений
+  description: Получение и формирование заключений технического осмотра.
+  version: 1.0.0
+
+servers:
+  - url: /
+
+tags:
+  - name: Заключения
+  - name: Состояние сервиса
+
+paths:
+  /health:
+    get:
+      tags: [Состояние сервиса]
+      summary: Проверить доступность сервиса
+      responses:
+        '200':
+          description: Сервис работает
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  service: {type: string, example: conclusion}
+                  status: {type: string, example: ok}
+
+  /conclusions:
+    get:
+      tags: [Заключения]
+      summary: Получить список заключений
+      responses:
+        '200':
+          description: Список заключений
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Conclusion'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /conclusions/{inspection_id}:
+    get:
+      tags: [Заключения]
+      summary: Получить заключение по идентификатору осмотра
+      parameters:
+        - name: inspection_id
+          in: path
+          required: true
+          description: Идентификатор технического осмотра
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+            example: 8
+      responses:
+        '200':
+          $ref: '#/components/responses/ConclusionResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /conclusions/generate:
+    post:
+      tags: [Заключения]
+      summary: Сформировать заключение вручную
+      description: >
+        Резервный способ формирования заключения.
+        Результаты осмотра запрашиваются через gRPC.
+        При обычной работе заключение формируется автоматически через Kafka.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [inspection_id]
+              properties:
+                inspection_id:
+                  type: integer
+                  format: int64
+                  minimum: 1
+                  example: 8
+      responses:
+        '200':
+          $ref: '#/components/responses/ConclusionResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          description: Сервис технических осмотров недоступен
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '504':
+          description: Превышено время ожидания ответа gRPC
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  schemas:
+    Conclusion:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 9
+        inspection_id:
+          type: integer
+          format: int64
+          example: 8
+        passed:
+          type: boolean
+          example: true
+        comment:
+          type: string
+          example: Техосмотр пройден. Все проверки пройдены.
+        created_at:
+          type: string
+          format: date-time
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          example: conclusion not found
+
+  responses:
+    ConclusionResult:
+      description: Заключение технического осмотра
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Conclusion'
+
+    BadRequest:
+      description: Некорректный запрос или незавершённый осмотр
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    NotFound:
+      description: Запрашиваемая запись не найдена
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    InternalError:
+      description: Внутренняя ошибка сервера
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'

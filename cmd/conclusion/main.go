@@ -8,6 +8,7 @@ import (
 	"os"
 
 	"auto_PP/config"
+	"auto_PP/docs"
 	"auto_PP/internal/conclusion"
 
 	"google.golang.org/grpc"
@@ -23,6 +24,7 @@ func main() {
 
 	log.Println("Connected to conclusion_db")
 
+	// gRPC-клиент
 	grpcAddress := os.Getenv("INSPECTION_GRPC_ADDRESS")
 	if grpcAddress == "" {
 		grpcAddress = "127.0.0.1:50051"
@@ -42,10 +44,12 @@ func main() {
 
 	client := conclusion.NewGRPCInspectionClient(conn)
 
+	// Репозиторий и сервис заключений
 	repo := conclusion.NewConclusionRepository(db)
 	service := conclusion.NewConclusionService(repo, client)
 	handler := conclusion.NewConclusionHandler(service)
 
+	// Kafka Consumer
 	kafkaSettings := config.LoadKafkaSettings()
 
 	go conclusion.RunKafkaConsumer(
@@ -56,11 +60,16 @@ func main() {
 		service,
 	)
 
+	// HTTP-сервер
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("GET /health", healthHandler)
 	handler.RegisterRoutes(mux)
 
+	// Swagger
+	docs.RegisterConclusionSwagger(mux)
+
+	log.Println("Swagger UI: http://localhost:8082/swagger/index.html")
 	log.Println("Conclusion service started on port 8082")
 
 	err = http.ListenAndServe(":8082", mux)

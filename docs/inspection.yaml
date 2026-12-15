@@ -1,0 +1,353 @@
+openapi: 3.0.3
+
+info:
+  title: Сервис автомобилей и технических осмотров
+  description: Регистрация автомобилей и проведение технических осмотров.
+  version: 1.0.0
+
+servers:
+  - url: /
+
+tags:
+  - name: Автомобили
+  - name: Технические осмотры
+  - name: Состояние сервиса
+
+paths:
+  /health:
+    get:
+      tags: [Состояние сервиса]
+      summary: Проверить доступность сервиса
+      responses:
+        '200':
+          description: Сервис работает
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  service: {type: string, example: inspection}
+                  status: {type: string, example: ok}
+
+  /vehicles:
+    post:
+      tags: [Автомобили]
+      summary: Зарегистрировать автомобиль
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateVehicle'
+      responses:
+        '201':
+          description: Автомобиль зарегистрирован
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vehicle'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          description: Автомобиль с таким VIN уже существует
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+    get:
+      tags: [Автомобили]
+      summary: Получить список автомобилей
+      responses:
+        '200':
+          description: Список автомобилей
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Vehicle'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /vehicles/{id}:
+    parameters:
+      - $ref: '#/components/parameters/ID'
+    get:
+      tags: [Автомобили]
+      summary: Получить автомобиль по идентификатору
+      description: Данные получаются из Redis или PostgreSQL.
+      responses:
+        '200':
+          description: Данные автомобиля
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vehicle'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /inspections:
+    post:
+      tags: [Технические осмотры]
+      summary: Создать технический осмотр
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [vehicle_id]
+              properties:
+                vehicle_id:
+                  type: integer
+                  format: int64
+                  minimum: 1
+                  example: 1
+      responses:
+        '201':
+          $ref: '#/components/responses/InspectionCreated'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+    get:
+      tags: [Технические осмотры]
+      summary: Получить список технических осмотров
+      responses:
+        '200':
+          description: Список осмотров
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Inspection'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /inspections/{id}:
+    parameters:
+      - $ref: '#/components/parameters/ID'
+    get:
+      tags: [Технические осмотры]
+      summary: Получить технический осмотр по идентификатору
+      responses:
+        '200':
+          $ref: '#/components/responses/InspectionResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /inspections/{id}/checks:
+    parameters:
+      - $ref: '#/components/parameters/ID'
+    put:
+      tags: [Технические осмотры]
+      summary: Заполнить результаты проверок
+      description: Необходимо указать результаты всех пяти проверок.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InspectionChecks'
+      responses:
+        '200':
+          $ref: '#/components/responses/InspectionResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /inspections/{id}/complete:
+    parameters:
+      - $ref: '#/components/parameters/ID'
+    post:
+      tags: [Технические осмотры]
+      summary: Завершить технический осмотр
+      description: >
+        Осмотр сохраняется со статусом completed.
+        Событие записывается в Outbox и отправляется в Kafka.
+        Заключение формируется вторым микросервисом асинхронно.
+      responses:
+        '200':
+          $ref: '#/components/responses/InspectionResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+components:
+  parameters:
+    ID:
+      name: id
+      in: path
+      required: true
+      description: Идентификатор записи
+      schema:
+        type: integer
+        format: int64
+        minimum: 1
+        example: 1
+
+  schemas:
+    CreateVehicle:
+      type: object
+      additionalProperties: false
+      required: [vin, plate_number, brand, model]
+      properties:
+        vin:
+          type: string
+          minLength: 17
+          maxLength: 17
+          pattern: '^[A-HJ-NPR-Z0-9]{17}$'
+          example: XTA219010N0123457
+        plate_number:
+          type: string
+          minLength: 1
+          maxLength: 15
+          example: А777АА59
+        brand:
+          type: string
+          minLength: 1
+          maxLength: 50
+          example: Lada
+        model:
+          type: string
+          minLength: 1
+          maxLength: 50
+          example: Vesta
+
+    Vehicle:
+      type: object
+      properties:
+        id: {type: integer, format: int64, example: 1}
+        vin: {type: string, example: XTA219010N0123456}
+        plate_number: {type: string, example: А123ВС59}
+        brand: {type: string, example: Lada}
+        model: {type: string, example: Granta}
+
+    InspectionChecks:
+      type: object
+      additionalProperties: false
+      required:
+        - brakes_ok
+        - steering_ok
+        - lights_ok
+        - tires_ok
+        - wipers_ok
+      properties:
+        brakes_ok:
+          type: boolean
+          description: Тормозная система
+          example: true
+        steering_ok:
+          type: boolean
+          description: Рулевое управление
+          example: true
+        lights_ok:
+          type: boolean
+          description: Осветительные приборы
+          example: true
+        tires_ok:
+          type: boolean
+          description: Состояние шин
+          example: false
+        wipers_ok:
+          type: boolean
+          description: Стеклоочистители
+          example: true
+
+    Inspection:
+      type: object
+      properties:
+        id: {type: integer, format: int64, example: 8}
+        vehicle_id: {type: integer, format: int64, example: 2}
+        brakes_ok: {type: boolean, nullable: true}
+        steering_ok: {type: boolean, nullable: true}
+        lights_ok: {type: boolean, nullable: true}
+        tires_ok: {type: boolean, nullable: true}
+        wipers_ok: {type: boolean, nullable: true}
+        status:
+          type: string
+          enum: [draft, completed]
+          example: completed
+        created_at:
+          type: string
+          format: date-time
+        completed_at:
+          type: string
+          format: date-time
+          nullable: true
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          example: vehicle not found
+
+  responses:
+    BadRequest:
+      description: Некорректные данные запроса
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    NotFound:
+      description: Запрашиваемая запись не найдена
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    Conflict:
+      description: Осмотр уже завершён или не может быть изменён
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    InternalError:
+      description: Внутренняя ошибка сервера
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    InspectionCreated:
+      description: Технический осмотр создан
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Inspection'
+
+    InspectionResult:
+      description: Данные технического осмотра
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Inspection'
