@@ -18,14 +18,20 @@ func main() {
 
 	log.Println("Connected to inspection_db")
 
-	repo := inspection.NewVehicleRepository(db)
-	service := inspection.NewVehicleService(repo)
-	handler := inspection.NewVehicleHandler(service)
+	vehicleRepo := inspection.NewVehicleRepository(db)
+	vehicleService := inspection.NewVehicleService(vehicleRepo)
+	vehicleHandler := inspection.NewVehicleHandler(vehicleService)
+
+	inspectionRepo := inspection.NewInspectionRepository(db)
+	inspectionService := inspection.NewInspectionService(inspectionRepo)
+	inspectionHandler := inspection.NewInspectionHandler(inspectionService)
 
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("GET /health", healthHandler)
-	handler.RegisterRoutes(mux)
+
+	vehicleHandler.RegisterRoutes(mux)
+	inspectionHandler.RegisterRoutes(mux)
 
 	log.Println("Inspection service started on port 8081")
 
