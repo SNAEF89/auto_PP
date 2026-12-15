@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"log"
 	"net"
@@ -30,6 +31,21 @@ func main() {
 	inspectionRepo := inspection.NewInspectionRepository(db)
 	inspectionService := inspection.NewInspectionService(inspectionRepo)
 	inspectionHandler := inspection.NewInspectionHandler(inspectionService)
+
+	kafkaSettings := config.LoadKafkaSettings()
+
+	producer, err := inspection.NewKafkaProducer(
+		kafkaSettings.Broker,
+		kafkaSettings.Topic,
+		inspectionRepo,
+	)
+
+	if err != nil {
+		log.Fatal("Kafka producer error: ", err)
+	}
+	defer producer.Close()
+
+	go producer.Run(context.Background())
 
 	grpcAddress := os.Getenv("INSPECTION_GRPC_LISTEN")
 	if grpcAddress == "" {

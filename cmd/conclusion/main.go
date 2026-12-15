@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"log"
 	"net/http"
@@ -44,6 +45,16 @@ func main() {
 	repo := conclusion.NewConclusionRepository(db)
 	service := conclusion.NewConclusionService(repo, client)
 	handler := conclusion.NewConclusionHandler(service)
+
+	kafkaSettings := config.LoadKafkaSettings()
+
+	go conclusion.RunKafkaConsumer(
+		context.Background(),
+		kafkaSettings.Broker,
+		kafkaSettings.Topic,
+		kafkaSettings.GroupID,
+		service,
+	)
 
 	mux := http.NewServeMux()
 

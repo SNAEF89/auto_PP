@@ -166,26 +166,51 @@ func (r *PostgresInspectionRepository) Complete(
 	ctx context.Context,
 	id int64,
 ) (Inspection, error) {
+	tx, err := r.db.BeginTx(ctx, nil)
+	if err != nil {
+		return Inspection{}, err
+	}
+	defer tx.Rollback()
+
 	query := `
 		UPDATE inspections
 		SET status = 'completed',
-			completed_at = NOW()
+		    completed_at = NOW()
 		WHERE id = $1
-			AND status = 'draft'
-			AND brakes_ok IS NOT NULL
-			AND steering_ok IS NOT NULL
-			AND lights_ok IS NOT NULL
-			AND tires_ok IS NOT NULL
-			AND wipers_ok IS NOT NULL
+		  AND status = 'draft'
+		  AND brakes_ok IS NOT NULL
+		  AND steering_ok IS NOT NULL
+		  AND lights_ok IS NOT NULL
+		  AND tires_ok IS NOT NULL
+		  AND wipers_ok IS NOT NULL
 		RETURNING ` + inspectionFields
 
 	item, err := scanInspection(
-		r.db.QueryRowContext(ctx, query, id),
+		tx.QueryRowContext(ctx, query, id),
 	)
 
 	if errors.Is(err, sql.ErrNoRows) {
 		return Inspection{}, ErrInspectionConflict
 	}
 
-	return item, err
+	if err != nil {
+		return Inspection{}, err
+	}
+
+	_, err = tx.ExecContext(
+		ctx,
+		`INSERT INTO inspection_outbox (inspection_id)
+		 VALUES ($1)`,
+		item.ID,
+	)
+
+	if err != nil {
+		return Inspection{}, err
+	}
+
+	if err := tx.Commit(); err != nil {
+		return Inspection{}, err
+	}
+
+	return item, nil
 }
