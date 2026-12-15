@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package inspection;
+
+option go_package = "auto_PP/api/inspectionpb";
+
+service InspectionService {
+    rpc GetInspection(GetInspectionRequest) returns (GetInspectionResponse);
+}
+
+message GetInspectionRequest {
+    int64 inspection_id = 1;
+}
+
+message GetInspectionResponse {
+    int64 inspection_id = 1;
+    string status = 2;
+
+    optional bool brakes_ok = 3;
+    optional bool steering_ok = 4;
+    optional bool lights_ok = 5;
+    optional bool tires_ok = 6;
+    optional bool wipers_ok = 7;
+}

@@ -4,9 +4,13 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"os"
 
 	"auto_PP/config"
 	"auto_PP/internal/conclusion"
+
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/credentials/insecure"
 )
 
 func main() {
@@ -18,8 +22,27 @@ func main() {
 
 	log.Println("Connected to conclusion_db")
 
+	grpcAddress := os.Getenv("INSPECTION_GRPC_ADDRESS")
+	if grpcAddress == "" {
+		grpcAddress = "127.0.0.1:50051"
+	}
+
+	conn, err := grpc.NewClient(
+		grpcAddress,
+		grpc.WithTransportCredentials(insecure.NewCredentials()),
+	)
+
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer conn.Close()
+
+	log.Println("gRPC client configured: " + grpcAddress)
+
+	client := conclusion.NewGRPCInspectionClient(conn)
+
 	repo := conclusion.NewConclusionRepository(db)
-	service := conclusion.NewConclusionService(repo)
+	service := conclusion.NewConclusionService(repo, client)
 	handler := conclusion.NewConclusionHandler(service)
 
 	mux := http.NewServeMux()

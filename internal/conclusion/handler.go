@@ -27,14 +27,16 @@ func (h *ConclusionHandler) Generate(
 	w http.ResponseWriter,
 	r *http.Request,
 ) {
-	var result InspectionResult
+	var request struct {
+		InspectionID int64 `json:"inspection_id"`
+	}
 
 	r.Body = http.MaxBytesReader(w, r.Body, 4096)
 
 	decoder := json.NewDecoder(r.Body)
 	decoder.DisallowUnknownFields()
 
-	if err := decoder.Decode(&result); err != nil {
+	if err := decoder.Decode(&request); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid JSON")
 		return
 	}
@@ -44,7 +46,11 @@ func (h *ConclusionHandler) Generate(
 		return
 	}
 
-	item, err := h.service.Generate(r.Context(), result)
+	item, err := h.service.GenerateByID(
+		r.Context(),
+		request.InspectionID,
+	)
+
 	writeResult(w, item, err)
 }
 
@@ -83,8 +89,15 @@ func writeResult(w http.ResponseWriter, data any, err error) {
 		errors.Is(err, ErrIncompleteChecks):
 		writeError(w, http.StatusBadRequest, err.Error())
 
-	case errors.Is(err, ErrConclusionNotFound):
+	case errors.Is(err, ErrConclusionNotFound),
+		errors.Is(err, ErrInspectionNotFound):
 		writeError(w, http.StatusNotFound, err.Error())
+
+	case errors.Is(err, ErrInspectionUnavailable):
+		writeError(w, http.StatusServiceUnavailable, err.Error())
+
+	case errors.Is(err, ErrInspectionTimeout):
+		writeError(w, http.StatusGatewayTimeout, err.Error())
 
 	default:
 		log.Println(err)

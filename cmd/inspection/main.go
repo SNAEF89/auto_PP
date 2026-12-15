@@ -3,10 +3,15 @@ package main
 import (
 	"fmt"
 	"log"
+	"net"
 	"net/http"
+	"os"
 
+	"auto_PP/api/inspectionpb"
 	"auto_PP/config"
 	"auto_PP/internal/inspection"
+
+	"google.golang.org/grpc"
 )
 
 func main() {
@@ -25,6 +30,31 @@ func main() {
 	inspectionRepo := inspection.NewInspectionRepository(db)
 	inspectionService := inspection.NewInspectionService(inspectionRepo)
 	inspectionHandler := inspection.NewInspectionHandler(inspectionService)
+
+	grpcAddress := os.Getenv("INSPECTION_GRPC_LISTEN")
+	if grpcAddress == "" {
+		grpcAddress = "127.0.0.1:50051"
+	}
+
+	listener, err := net.Listen("tcp", grpcAddress)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	grpcServer := grpc.NewServer()
+
+	inspectionpb.RegisterInspectionServiceServer(
+		grpcServer,
+		inspection.NewGRPCServer(inspectionService),
+	)
+
+	go func() {
+		log.Println("gRPC server started on " + grpcAddress)
+
+		if err := grpcServer.Serve(listener); err != nil {
+			log.Fatal(err)
+		}
+	}()
 
 	mux := http.NewServeMux()
 

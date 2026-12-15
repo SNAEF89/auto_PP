@@ -11,14 +11,45 @@ var (
 	ErrInspectionNotCompleted = errors.New("inspection is not completed")
 	ErrIncompleteChecks       = errors.New("inspection checks are incomplete")
 	ErrConclusionNotFound     = errors.New("conclusion not found")
+
+	ErrInspectionNotFound    = errors.New("inspection not found")
+	ErrInspectionUnavailable = errors.New("inspection service unavailable")
+	ErrInspectionTimeout     = errors.New("inspection service timeout")
 )
 
-type ConclusionService struct {
-	repo ConclusionRepository
+type InspectionClient interface {
+	GetInspection(ctx context.Context, id int64) (InspectionResult, error)
 }
 
-func NewConclusionService(repo ConclusionRepository) *ConclusionService {
-	return &ConclusionService{repo: repo}
+type ConclusionService struct {
+	repo   ConclusionRepository
+	client InspectionClient
+}
+
+func NewConclusionService(
+	repo ConclusionRepository,
+	client InspectionClient,
+) *ConclusionService {
+	return &ConclusionService{
+		repo:   repo,
+		client: client,
+	}
+}
+
+func (s *ConclusionService) GenerateByID(
+	ctx context.Context,
+	id int64,
+) (Conclusion, error) {
+	if id <= 0 {
+		return Conclusion{}, ErrInvalidInspectionID
+	}
+
+	result, err := s.client.GetInspection(ctx, id)
+	if err != nil {
+		return Conclusion{}, err
+	}
+
+	return s.Generate(ctx, result)
 }
 
 func (s *ConclusionService) Generate(
