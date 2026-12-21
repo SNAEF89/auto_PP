@@ -1,0 +1,14 @@
+type: google.api.Service
+config_version: 3
+http:
+  rules:
+    - selector: conclusion.ConclusionService.Health
+      get: /health
+    - selector: conclusion.ConclusionService.GetConclusion
+      get: /conclusions/{inspection_id}
+    - selector: conclusion.ConclusionService.ListConclusions
+      get: /conclusions
+      response_body: conclusions
+    - selector: conclusion.ConclusionService.Generate
+      post: /conclusions/generate
+      body: "*"

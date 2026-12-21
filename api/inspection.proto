@@ -1,24 +1,94 @@
 syntax = "proto3";
 
 package inspection;
-
 option go_package = "auto_PP/api/inspectionpb";
 
 service InspectionService {
-    rpc GetInspection(GetInspectionRequest) returns (GetInspectionResponse);
+    // Проверить доступность сервиса.
+    rpc Health(Empty) returns (HealthResponse);
+    // Зарегистрировать автомобиль.
+    rpc CreateVehicle(CreateVehicleRequest) returns (Vehicle);
+    // Получить список автомобилей.
+    rpc ListVehicles(Empty) returns (VehicleList);
+    // Получить автомобиль по идентификатору.
+    rpc GetVehicle(GetVehicleRequest) returns (Vehicle);
+    // Создать черновик техосмотра.
+    rpc CreateInspection(CreateInspectionRequest) returns (Inspection);
+    // Получить список техосмотров.
+    rpc ListInspections(Empty) returns (InspectionList);
+    // Получить результаты техосмотра, в том числе для сервиса заключений.
+    rpc GetInspection(GetInspectionRequest) returns (Inspection);
+    // Сохранить результаты всех пяти проверок.
+    rpc UpdateChecks(UpdateChecksRequest) returns (Inspection);
+    // Завершить техосмотр и поставить событие в очередь отправки Kafka.
+    rpc CompleteInspection(GetInspectionRequest) returns (Inspection);
+}
+
+message Empty {}
+
+message HealthResponse {
+    string service = 1;
+    string status = 2;
+}
+
+message CreateVehicleRequest {
+    string vin = 1;
+    string plate_number = 2;
+    string brand = 3;
+    string model = 4;
+}
+
+message Vehicle {
+    int64 id = 1;
+    string vin = 2;
+    string plate_number = 3;
+    string brand = 4;
+    string model = 5;
+}
+
+message VehicleList {
+    repeated Vehicle vehicles = 1;
+}
+
+message GetVehicleRequest {
+    int64 id = 1;
+}
+
+message CreateInspectionRequest {
+    int64 vehicle_id = 1;
 }
 
 message GetInspectionRequest {
     int64 inspection_id = 1;
 }
 
-message GetInspectionResponse {
-    int64 inspection_id = 1;
-    string status = 2;
+message InspectionChecks {
+    optional bool brakes_ok = 1;
+    optional bool steering_ok = 2;
+    optional bool lights_ok = 3;
+    optional bool tires_ok = 4;
+    optional bool wipers_ok = 5;
+}
 
+message UpdateChecksRequest {
+    int64 inspection_id = 1;
+    InspectionChecks checks = 2;
+}
+
+message Inspection {
+    // Номера полей 1–7 сохранены от прежнего GetInspectionResponse.
+    int64 id = 1;
+    string status = 2;
     optional bool brakes_ok = 3;
     optional bool steering_ok = 4;
     optional bool lights_ok = 5;
     optional bool tires_ok = 6;
     optional bool wipers_ok = 7;
+    int64 vehicle_id = 8;
+    string created_at = 9;
+    optional string completed_at = 10;
+}
+
+message InspectionList {
+    repeated Inspection inspections = 1;
 }

@@ -2,8 +2,8 @@ package main
 
 import (
 	"context"
-	"fmt"
 	"log"
+	"net"
 	"net/http"
 	"os"
 
@@ -12,6 +12,7 @@ import (
 	"auto_PP/conclusion-service/internal/api"
 	"auto_PP/conclusion-service/internal/clients"
 	"auto_PP/conclusion-service/internal/consumer"
+	"auto_PP/conclusion-service/internal/pb/conclusionpb"
 	"auto_PP/conclusion-service/internal/service"
 	"auto_PP/conclusion-service/internal/storage"
 
@@ -51,7 +52,6 @@ func main() {
 	// Репозиторий и сервис заключений
 	repo := storage.NewConclusionRepository(db)
 	conclusionService := service.NewConclusionService(repo, client)
-	handler := api.NewConclusionHandler(conclusionService)
 
 	// Kafka Consumer
 	kafkaSettings := config.LoadKafkaSettings()
@@ -64,11 +64,32 @@ func main() {
 		conclusionService,
 	)
 
-	// HTTP-сервер
-	mux := http.NewServeMux()
+	// gRPC server of the conclusion service.
+	listenAddress := os.Getenv("CONCLUSION_GRPC_LISTEN")
+	if listenAddress == "" {
+		listenAddress = "127.0.0.1:50052"
+	}
+	listener, err := net.Listen("tcp", listenAddress)
+	if err != nil {
+		log.Fatal(err)
+	}
+	grpcServer := grpc.NewServer()
+	defer grpcServer.Stop()
+	conclusionpb.RegisterConclusionServiceServer(grpcServer, api.NewGRPCServer(conclusionService))
+	go func() {
+		log.Println("gRPC server started on " + listenAddress)
+		if err := grpcServer.Serve(listener); err != nil {
+			log.Fatal(err)
+		}
+	}()
 
-	mux.HandleFunc("GET /health", healthHandler)
-	handler.RegisterRoutes(mux)
+	// HTTP requests are forwarded to the local gRPC server.
+	gateway, err := api.NewGateway(context.Background(), listener.Addr().String())
+	if err != nil {
+		log.Fatal("Gateway error: ", err)
+	}
+	mux := http.NewServeMux()
+	mux.Handle("/", gateway)
 
 	// Swagger
 	docs.RegisterConclusionSwagger(mux)
@@ -80,9 +101,4 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-}
-
-func healthHandler(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "application/json")
-	fmt.Fprint(w, `{"service":"conclusion","status":"ok"}`)
 }

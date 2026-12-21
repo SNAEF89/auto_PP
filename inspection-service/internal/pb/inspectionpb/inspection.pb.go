@@ -2,7 +2,7 @@
 // versions:
 // 	protoc-gen-go v1.36.12
 // 	protoc        v7.36.2
-// source: api/inspection.proto
+// source: inspection.proto
 
 package inspectionpb
 
@@ -21,6 +21,370 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+type Empty struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Empty) Reset() {
+	*x = Empty{}
+	mi := &file_inspection_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Empty) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Empty) ProtoMessage() {}
+
+func (x *Empty) ProtoReflect() protoreflect.Message {
+	mi := &file_inspection_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Empty.ProtoReflect.Descriptor instead.
+func (*Empty) Descriptor() ([]byte, []int) {
+	return file_inspection_proto_rawDescGZIP(), []int{0}
+}
+
+type HealthResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Service       string                 `protobuf:"bytes,1,opt,name=service,proto3" json:"service,omitempty"`
+	Status        string                 `protobuf:"bytes,2,opt,name=status,proto3" json:"status,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *HealthResponse) Reset() {
+	*x = HealthResponse{}
+	mi := &file_inspection_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *HealthResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*HealthResponse) ProtoMessage() {}
+
+func (x *HealthResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_inspection_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use HealthResponse.ProtoReflect.Descriptor instead.
+func (*HealthResponse) Descriptor() ([]byte, []int) {
+	return file_inspection_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *HealthResponse) GetService() string {
+	if x != nil {
+		return x.Service
+	}
+	return ""
+}
+
+func (x *HealthResponse) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+type CreateVehicleRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Vin           string                 `protobuf:"bytes,1,opt,name=vin,proto3" json:"vin,omitempty"`
+	PlateNumber   string                 `protobuf:"bytes,2,opt,name=plate_number,json=plateNumber,proto3" json:"plate_number,omitempty"`
+	Brand         string                 `protobuf:"bytes,3,opt,name=brand,proto3" json:"brand,omitempty"`
+	Model         string                 `protobuf:"bytes,4,opt,name=model,proto3" json:"model,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateVehicleRequest) Reset() {
+	*x = CreateVehicleRequest{}
+	mi := &file_inspection_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateVehicleRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateVehicleRequest) ProtoMessage() {}
+
+func (x *CreateVehicleRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_inspection_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateVehicleRequest.ProtoReflect.Descriptor instead.
+func (*CreateVehicleRequest) Descriptor() ([]byte, []int) {
+	return file_inspection_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *CreateVehicleRequest) GetVin() string {
+	if x != nil {
+		return x.Vin
+	}
+	return ""
+}
+
+func (x *CreateVehicleRequest) GetPlateNumber() string {
+	if x != nil {
+		return x.PlateNumber
+	}
+	return ""
+}
+
+func (x *CreateVehicleRequest) GetBrand() string {
+	if x != nil {
+		return x.Brand
+	}
+	return ""
+}
+
+func (x *CreateVehicleRequest) GetModel() string {
+	if x != nil {
+		return x.Model
+	}
+	return ""
+}
+
+type Vehicle struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	Vin           string                 `protobuf:"bytes,2,opt,name=vin,proto3" json:"vin,omitempty"`
+	PlateNumber   string                 `protobuf:"bytes,3,opt,name=plate_number,json=plateNumber,proto3" json:"plate_number,omitempty"`
+	Brand         string                 `protobuf:"bytes,4,opt,name=brand,proto3" json:"brand,omitempty"`
+	Model         string                 `protobuf:"bytes,5,opt,name=model,proto3" json:"model,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Vehicle) Reset() {
+	*x = Vehicle{}
+	mi := &file_inspection_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Vehicle) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Vehicle) ProtoMessage() {}
+
+func (x *Vehicle) ProtoReflect() protoreflect.Message {
+	mi := &file_inspection_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Vehicle.ProtoReflect.Descriptor instead.
+func (*Vehicle) Descriptor() ([]byte, []int) {
+	return file_inspection_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *Vehicle) GetId() int64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+func (x *Vehicle) GetVin() string {
+	if x != nil {
+		return x.Vin
+	}
+	return ""
+}
+
+func (x *Vehicle) GetPlateNumber() string {
+	if x != nil {
+		return x.PlateNumber
+	}
+	return ""
+}
+
+func (x *Vehicle) GetBrand() string {
+	if x != nil {
+		return x.Brand
+	}
+	return ""
+}
+
+func (x *Vehicle) GetModel() string {
+	if x != nil {
+		return x.Model
+	}
+	return ""
+}
+
+type VehicleList struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Vehicles      []*Vehicle             `protobuf:"bytes,1,rep,name=vehicles,proto3" json:"vehicles,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *VehicleList) Reset() {
+	*x = VehicleList{}
+	mi := &file_inspection_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *VehicleList) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*VehicleList) ProtoMessage() {}
+
+func (x *VehicleList) ProtoReflect() protoreflect.Message {
+	mi := &file_inspection_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use VehicleList.ProtoReflect.Descriptor instead.
+func (*VehicleList) Descriptor() ([]byte, []int) {
+	return file_inspection_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *VehicleList) GetVehicles() []*Vehicle {
+	if x != nil {
+		return x.Vehicles
+	}
+	return nil
+}
+
+type GetVehicleRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetVehicleRequest) Reset() {
+	*x = GetVehicleRequest{}
+	mi := &file_inspection_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetVehicleRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetVehicleRequest) ProtoMessage() {}
+
+func (x *GetVehicleRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_inspection_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetVehicleRequest.ProtoReflect.Descriptor instead.
+func (*GetVehicleRequest) Descriptor() ([]byte, []int) {
+	return file_inspection_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *GetVehicleRequest) GetId() int64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+type CreateInspectionRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	VehicleId     int64                  `protobuf:"varint,1,opt,name=vehicle_id,json=vehicleId,proto3" json:"vehicle_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateInspectionRequest) Reset() {
+	*x = CreateInspectionRequest{}
+	mi := &file_inspection_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateInspectionRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateInspectionRequest) ProtoMessage() {}
+
+func (x *CreateInspectionRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_inspection_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateInspectionRequest.ProtoReflect.Descriptor instead.
+func (*CreateInspectionRequest) Descriptor() ([]byte, []int) {
+	return file_inspection_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *CreateInspectionRequest) GetVehicleId() int64 {
+	if x != nil {
+		return x.VehicleId
+	}
+	return 0
+}
+
 type GetInspectionRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	InspectionId  int64                  `protobuf:"varint,1,opt,name=inspection_id,json=inspectionId,proto3" json:"inspection_id,omitempty"`
@@ -30,7 +394,7 @@ type GetInspectionRequest struct {
 
 func (x *GetInspectionRequest) Reset() {
 	*x = GetInspectionRequest{}
-	mi := &file_api_inspection_proto_msgTypes[0]
+	mi := &file_inspection_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -42,7 +406,7 @@ func (x *GetInspectionRequest) String() string {
 func (*GetInspectionRequest) ProtoMessage() {}
 
 func (x *GetInspectionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_inspection_proto_msgTypes[0]
+	mi := &file_inspection_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -55,7 +419,7 @@ func (x *GetInspectionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetInspectionRequest.ProtoReflect.Descriptor instead.
 func (*GetInspectionRequest) Descriptor() ([]byte, []int) {
-	return file_api_inspection_proto_rawDescGZIP(), []int{0}
+	return file_inspection_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *GetInspectionRequest) GetInspectionId() int64 {
@@ -65,34 +429,32 @@ func (x *GetInspectionRequest) GetInspectionId() int64 {
 	return 0
 }
 
-type GetInspectionResponse struct {
+type InspectionChecks struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	InspectionId  int64                  `protobuf:"varint,1,opt,name=inspection_id,json=inspectionId,proto3" json:"inspection_id,omitempty"`
-	Status        string                 `protobuf:"bytes,2,opt,name=status,proto3" json:"status,omitempty"`
-	BrakesOk      *bool                  `protobuf:"varint,3,opt,name=brakes_ok,json=brakesOk,proto3,oneof" json:"brakes_ok,omitempty"`
-	SteeringOk    *bool                  `protobuf:"varint,4,opt,name=steering_ok,json=steeringOk,proto3,oneof" json:"steering_ok,omitempty"`
-	LightsOk      *bool                  `protobuf:"varint,5,opt,name=lights_ok,json=lightsOk,proto3,oneof" json:"lights_ok,omitempty"`
-	TiresOk       *bool                  `protobuf:"varint,6,opt,name=tires_ok,json=tiresOk,proto3,oneof" json:"tires_ok,omitempty"`
-	WipersOk      *bool                  `protobuf:"varint,7,opt,name=wipers_ok,json=wipersOk,proto3,oneof" json:"wipers_ok,omitempty"`
+	BrakesOk      *bool                  `protobuf:"varint,1,opt,name=brakes_ok,json=brakesOk,proto3,oneof" json:"brakes_ok,omitempty"`
+	SteeringOk    *bool                  `protobuf:"varint,2,opt,name=steering_ok,json=steeringOk,proto3,oneof" json:"steering_ok,omitempty"`
+	LightsOk      *bool                  `protobuf:"varint,3,opt,name=lights_ok,json=lightsOk,proto3,oneof" json:"lights_ok,omitempty"`
+	TiresOk       *bool                  `protobuf:"varint,4,opt,name=tires_ok,json=tiresOk,proto3,oneof" json:"tires_ok,omitempty"`
+	WipersOk      *bool                  `protobuf:"varint,5,opt,name=wipers_ok,json=wipersOk,proto3,oneof" json:"wipers_ok,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *GetInspectionResponse) Reset() {
-	*x = GetInspectionResponse{}
-	mi := &file_api_inspection_proto_msgTypes[1]
+func (x *InspectionChecks) Reset() {
+	*x = InspectionChecks{}
+	mi := &file_inspection_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *GetInspectionResponse) String() string {
+func (x *InspectionChecks) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*GetInspectionResponse) ProtoMessage() {}
+func (*InspectionChecks) ProtoMessage() {}
 
-func (x *GetInspectionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_api_inspection_proto_msgTypes[1]
+func (x *InspectionChecks) ProtoReflect() protoreflect.Message {
+	mi := &file_inspection_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -103,77 +465,296 @@ func (x *GetInspectionResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use GetInspectionResponse.ProtoReflect.Descriptor instead.
-func (*GetInspectionResponse) Descriptor() ([]byte, []int) {
-	return file_api_inspection_proto_rawDescGZIP(), []int{1}
+// Deprecated: Use InspectionChecks.ProtoReflect.Descriptor instead.
+func (*InspectionChecks) Descriptor() ([]byte, []int) {
+	return file_inspection_proto_rawDescGZIP(), []int{8}
 }
 
-func (x *GetInspectionResponse) GetInspectionId() int64 {
-	if x != nil {
-		return x.InspectionId
-	}
-	return 0
-}
-
-func (x *GetInspectionResponse) GetStatus() string {
-	if x != nil {
-		return x.Status
-	}
-	return ""
-}
-
-func (x *GetInspectionResponse) GetBrakesOk() bool {
+func (x *InspectionChecks) GetBrakesOk() bool {
 	if x != nil && x.BrakesOk != nil {
 		return *x.BrakesOk
 	}
 	return false
 }
 
-func (x *GetInspectionResponse) GetSteeringOk() bool {
+func (x *InspectionChecks) GetSteeringOk() bool {
 	if x != nil && x.SteeringOk != nil {
 		return *x.SteeringOk
 	}
 	return false
 }
 
-func (x *GetInspectionResponse) GetLightsOk() bool {
+func (x *InspectionChecks) GetLightsOk() bool {
 	if x != nil && x.LightsOk != nil {
 		return *x.LightsOk
 	}
 	return false
 }
 
-func (x *GetInspectionResponse) GetTiresOk() bool {
+func (x *InspectionChecks) GetTiresOk() bool {
 	if x != nil && x.TiresOk != nil {
 		return *x.TiresOk
 	}
 	return false
 }
 
-func (x *GetInspectionResponse) GetWipersOk() bool {
+func (x *InspectionChecks) GetWipersOk() bool {
 	if x != nil && x.WipersOk != nil {
 		return *x.WipersOk
 	}
 	return false
 }
 
-var File_api_inspection_proto protoreflect.FileDescriptor
+type UpdateChecksRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	InspectionId  int64                  `protobuf:"varint,1,opt,name=inspection_id,json=inspectionId,proto3" json:"inspection_id,omitempty"`
+	Checks        *InspectionChecks      `protobuf:"bytes,2,opt,name=checks,proto3" json:"checks,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
 
-const file_api_inspection_proto_rawDesc = "" +
+func (x *UpdateChecksRequest) Reset() {
+	*x = UpdateChecksRequest{}
+	mi := &file_inspection_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateChecksRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateChecksRequest) ProtoMessage() {}
+
+func (x *UpdateChecksRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_inspection_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateChecksRequest.ProtoReflect.Descriptor instead.
+func (*UpdateChecksRequest) Descriptor() ([]byte, []int) {
+	return file_inspection_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *UpdateChecksRequest) GetInspectionId() int64 {
+	if x != nil {
+		return x.InspectionId
+	}
+	return 0
+}
+
+func (x *UpdateChecksRequest) GetChecks() *InspectionChecks {
+	if x != nil {
+		return x.Checks
+	}
+	return nil
+}
+
+type Inspection struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Номера полей 1–7 сохранены от прежнего GetInspectionResponse.
+	Id            int64   `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	Status        string  `protobuf:"bytes,2,opt,name=status,proto3" json:"status,omitempty"`
+	BrakesOk      *bool   `protobuf:"varint,3,opt,name=brakes_ok,json=brakesOk,proto3,oneof" json:"brakes_ok,omitempty"`
+	SteeringOk    *bool   `protobuf:"varint,4,opt,name=steering_ok,json=steeringOk,proto3,oneof" json:"steering_ok,omitempty"`
+	LightsOk      *bool   `protobuf:"varint,5,opt,name=lights_ok,json=lightsOk,proto3,oneof" json:"lights_ok,omitempty"`
+	TiresOk       *bool   `protobuf:"varint,6,opt,name=tires_ok,json=tiresOk,proto3,oneof" json:"tires_ok,omitempty"`
+	WipersOk      *bool   `protobuf:"varint,7,opt,name=wipers_ok,json=wipersOk,proto3,oneof" json:"wipers_ok,omitempty"`
+	VehicleId     int64   `protobuf:"varint,8,opt,name=vehicle_id,json=vehicleId,proto3" json:"vehicle_id,omitempty"`
+	CreatedAt     string  `protobuf:"bytes,9,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	CompletedAt   *string `protobuf:"bytes,10,opt,name=completed_at,json=completedAt,proto3,oneof" json:"completed_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Inspection) Reset() {
+	*x = Inspection{}
+	mi := &file_inspection_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Inspection) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Inspection) ProtoMessage() {}
+
+func (x *Inspection) ProtoReflect() protoreflect.Message {
+	mi := &file_inspection_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Inspection.ProtoReflect.Descriptor instead.
+func (*Inspection) Descriptor() ([]byte, []int) {
+	return file_inspection_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *Inspection) GetId() int64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+func (x *Inspection) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+func (x *Inspection) GetBrakesOk() bool {
+	if x != nil && x.BrakesOk != nil {
+		return *x.BrakesOk
+	}
+	return false
+}
+
+func (x *Inspection) GetSteeringOk() bool {
+	if x != nil && x.SteeringOk != nil {
+		return *x.SteeringOk
+	}
+	return false
+}
+
+func (x *Inspection) GetLightsOk() bool {
+	if x != nil && x.LightsOk != nil {
+		return *x.LightsOk
+	}
+	return false
+}
+
+func (x *Inspection) GetTiresOk() bool {
+	if x != nil && x.TiresOk != nil {
+		return *x.TiresOk
+	}
+	return false
+}
+
+func (x *Inspection) GetWipersOk() bool {
+	if x != nil && x.WipersOk != nil {
+		return *x.WipersOk
+	}
+	return false
+}
+
+func (x *Inspection) GetVehicleId() int64 {
+	if x != nil {
+		return x.VehicleId
+	}
+	return 0
+}
+
+func (x *Inspection) GetCreatedAt() string {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return ""
+}
+
+func (x *Inspection) GetCompletedAt() string {
+	if x != nil && x.CompletedAt != nil {
+		return *x.CompletedAt
+	}
+	return ""
+}
+
+type InspectionList struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Inspections   []*Inspection          `protobuf:"bytes,1,rep,name=inspections,proto3" json:"inspections,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *InspectionList) Reset() {
+	*x = InspectionList{}
+	mi := &file_inspection_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *InspectionList) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*InspectionList) ProtoMessage() {}
+
+func (x *InspectionList) ProtoReflect() protoreflect.Message {
+	mi := &file_inspection_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use InspectionList.ProtoReflect.Descriptor instead.
+func (*InspectionList) Descriptor() ([]byte, []int) {
+	return file_inspection_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *InspectionList) GetInspections() []*Inspection {
+	if x != nil {
+		return x.Inspections
+	}
+	return nil
+}
+
+var File_inspection_proto protoreflect.FileDescriptor
+
+const file_inspection_proto_rawDesc = "" +
 	"\n" +
-	"\x14api/inspection.proto\x12\n" +
-	"inspection\";\n" +
+	"\x10inspection.proto\x12\n" +
+	"inspection\"\a\n" +
+	"\x05Empty\"B\n" +
+	"\x0eHealthResponse\x12\x18\n" +
+	"\aservice\x18\x01 \x01(\tR\aservice\x12\x16\n" +
+	"\x06status\x18\x02 \x01(\tR\x06status\"w\n" +
+	"\x14CreateVehicleRequest\x12\x10\n" +
+	"\x03vin\x18\x01 \x01(\tR\x03vin\x12!\n" +
+	"\fplate_number\x18\x02 \x01(\tR\vplateNumber\x12\x14\n" +
+	"\x05brand\x18\x03 \x01(\tR\x05brand\x12\x14\n" +
+	"\x05model\x18\x04 \x01(\tR\x05model\"z\n" +
+	"\aVehicle\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x10\n" +
+	"\x03vin\x18\x02 \x01(\tR\x03vin\x12!\n" +
+	"\fplate_number\x18\x03 \x01(\tR\vplateNumber\x12\x14\n" +
+	"\x05brand\x18\x04 \x01(\tR\x05brand\x12\x14\n" +
+	"\x05model\x18\x05 \x01(\tR\x05model\">\n" +
+	"\vVehicleList\x12/\n" +
+	"\bvehicles\x18\x01 \x03(\v2\x13.inspection.VehicleR\bvehicles\"#\n" +
+	"\x11GetVehicleRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\"8\n" +
+	"\x17CreateInspectionRequest\x12\x1d\n" +
+	"\n" +
+	"vehicle_id\x18\x01 \x01(\x03R\tvehicleId\";\n" +
 	"\x14GetInspectionRequest\x12#\n" +
-	"\rinspection_id\x18\x01 \x01(\x03R\finspectionId\"\xc7\x02\n" +
-	"\x15GetInspectionResponse\x12#\n" +
-	"\rinspection_id\x18\x01 \x01(\x03R\finspectionId\x12\x16\n" +
-	"\x06status\x18\x02 \x01(\tR\x06status\x12 \n" +
-	"\tbrakes_ok\x18\x03 \x01(\bH\x00R\bbrakesOk\x88\x01\x01\x12$\n" +
-	"\vsteering_ok\x18\x04 \x01(\bH\x01R\n" +
+	"\rinspection_id\x18\x01 \x01(\x03R\finspectionId\"\x85\x02\n" +
+	"\x10InspectionChecks\x12 \n" +
+	"\tbrakes_ok\x18\x01 \x01(\bH\x00R\bbrakesOk\x88\x01\x01\x12$\n" +
+	"\vsteering_ok\x18\x02 \x01(\bH\x01R\n" +
 	"steeringOk\x88\x01\x01\x12 \n" +
-	"\tlights_ok\x18\x05 \x01(\bH\x02R\blightsOk\x88\x01\x01\x12\x1e\n" +
-	"\btires_ok\x18\x06 \x01(\bH\x03R\atiresOk\x88\x01\x01\x12 \n" +
-	"\twipers_ok\x18\a \x01(\bH\x04R\bwipersOk\x88\x01\x01B\f\n" +
+	"\tlights_ok\x18\x03 \x01(\bH\x02R\blightsOk\x88\x01\x01\x12\x1e\n" +
+	"\btires_ok\x18\x04 \x01(\bH\x03R\atiresOk\x88\x01\x01\x12 \n" +
+	"\twipers_ok\x18\x05 \x01(\bH\x04R\bwipersOk\x88\x01\x01B\f\n" +
 	"\n" +
 	"_brakes_okB\x0e\n" +
 	"\f_steering_okB\f\n" +
@@ -181,58 +762,127 @@ const file_api_inspection_proto_rawDesc = "" +
 	"_lights_okB\v\n" +
 	"\t_tires_okB\f\n" +
 	"\n" +
-	"_wipers_ok2i\n" +
-	"\x11InspectionService\x12T\n" +
-	"\rGetInspection\x12 .inspection.GetInspectionRequest\x1a!.inspection.GetInspectionResponseB\x1aZ\x18auto_PP/api/inspectionpbb\x06proto3"
+	"_wipers_ok\"p\n" +
+	"\x13UpdateChecksRequest\x12#\n" +
+	"\rinspection_id\x18\x01 \x01(\x03R\finspectionId\x124\n" +
+	"\x06checks\x18\x02 \x01(\v2\x1c.inspection.InspectionChecksR\x06checks\"\x9e\x03\n" +
+	"\n" +
+	"Inspection\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x16\n" +
+	"\x06status\x18\x02 \x01(\tR\x06status\x12 \n" +
+	"\tbrakes_ok\x18\x03 \x01(\bH\x00R\bbrakesOk\x88\x01\x01\x12$\n" +
+	"\vsteering_ok\x18\x04 \x01(\bH\x01R\n" +
+	"steeringOk\x88\x01\x01\x12 \n" +
+	"\tlights_ok\x18\x05 \x01(\bH\x02R\blightsOk\x88\x01\x01\x12\x1e\n" +
+	"\btires_ok\x18\x06 \x01(\bH\x03R\atiresOk\x88\x01\x01\x12 \n" +
+	"\twipers_ok\x18\a \x01(\bH\x04R\bwipersOk\x88\x01\x01\x12\x1d\n" +
+	"\n" +
+	"vehicle_id\x18\b \x01(\x03R\tvehicleId\x12\x1d\n" +
+	"\n" +
+	"created_at\x18\t \x01(\tR\tcreatedAt\x12&\n" +
+	"\fcompleted_at\x18\n" +
+	" \x01(\tH\x05R\vcompletedAt\x88\x01\x01B\f\n" +
+	"\n" +
+	"_brakes_okB\x0e\n" +
+	"\f_steering_okB\f\n" +
+	"\n" +
+	"_lights_okB\v\n" +
+	"\t_tires_okB\f\n" +
+	"\n" +
+	"_wipers_okB\x0f\n" +
+	"\r_completed_at\"J\n" +
+	"\x0eInspectionList\x128\n" +
+	"\vinspections\x18\x01 \x03(\v2\x16.inspection.InspectionR\vinspections2\x89\x05\n" +
+	"\x11InspectionService\x127\n" +
+	"\x06Health\x12\x11.inspection.Empty\x1a\x1a.inspection.HealthResponse\x12F\n" +
+	"\rCreateVehicle\x12 .inspection.CreateVehicleRequest\x1a\x13.inspection.Vehicle\x12:\n" +
+	"\fListVehicles\x12\x11.inspection.Empty\x1a\x17.inspection.VehicleList\x12@\n" +
+	"\n" +
+	"GetVehicle\x12\x1d.inspection.GetVehicleRequest\x1a\x13.inspection.Vehicle\x12O\n" +
+	"\x10CreateInspection\x12#.inspection.CreateInspectionRequest\x1a\x16.inspection.Inspection\x12@\n" +
+	"\x0fListInspections\x12\x11.inspection.Empty\x1a\x1a.inspection.InspectionList\x12I\n" +
+	"\rGetInspection\x12 .inspection.GetInspectionRequest\x1a\x16.inspection.Inspection\x12G\n" +
+	"\fUpdateChecks\x12\x1f.inspection.UpdateChecksRequest\x1a\x16.inspection.Inspection\x12N\n" +
+	"\x12CompleteInspection\x12 .inspection.GetInspectionRequest\x1a\x16.inspection.InspectionB\x1aZ\x18auto_PP/api/inspectionpbb\x06proto3"
 
 var (
-	file_api_inspection_proto_rawDescOnce sync.Once
-	file_api_inspection_proto_rawDescData []byte
+	file_inspection_proto_rawDescOnce sync.Once
+	file_inspection_proto_rawDescData []byte
 )
 
-func file_api_inspection_proto_rawDescGZIP() []byte {
-	file_api_inspection_proto_rawDescOnce.Do(func() {
-		file_api_inspection_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_api_inspection_proto_rawDesc), len(file_api_inspection_proto_rawDesc)))
+func file_inspection_proto_rawDescGZIP() []byte {
+	file_inspection_proto_rawDescOnce.Do(func() {
+		file_inspection_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_inspection_proto_rawDesc), len(file_inspection_proto_rawDesc)))
 	})
-	return file_api_inspection_proto_rawDescData
+	return file_inspection_proto_rawDescData
 }
 
-var file_api_inspection_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
-var file_api_inspection_proto_goTypes = []any{
-	(*GetInspectionRequest)(nil),  // 0: inspection.GetInspectionRequest
-	(*GetInspectionResponse)(nil), // 1: inspection.GetInspectionResponse
+var file_inspection_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
+var file_inspection_proto_goTypes = []any{
+	(*Empty)(nil),                   // 0: inspection.Empty
+	(*HealthResponse)(nil),          // 1: inspection.HealthResponse
+	(*CreateVehicleRequest)(nil),    // 2: inspection.CreateVehicleRequest
+	(*Vehicle)(nil),                 // 3: inspection.Vehicle
+	(*VehicleList)(nil),             // 4: inspection.VehicleList
+	(*GetVehicleRequest)(nil),       // 5: inspection.GetVehicleRequest
+	(*CreateInspectionRequest)(nil), // 6: inspection.CreateInspectionRequest
+	(*GetInspectionRequest)(nil),    // 7: inspection.GetInspectionRequest
+	(*InspectionChecks)(nil),        // 8: inspection.InspectionChecks
+	(*UpdateChecksRequest)(nil),     // 9: inspection.UpdateChecksRequest
+	(*Inspection)(nil),              // 10: inspection.Inspection
+	(*InspectionList)(nil),          // 11: inspection.InspectionList
 }
-var file_api_inspection_proto_depIdxs = []int32{
-	0, // 0: inspection.InspectionService.GetInspection:input_type -> inspection.GetInspectionRequest
-	1, // 1: inspection.InspectionService.GetInspection:output_type -> inspection.GetInspectionResponse
-	1, // [1:2] is the sub-list for method output_type
-	0, // [0:1] is the sub-list for method input_type
-	0, // [0:0] is the sub-list for extension type_name
-	0, // [0:0] is the sub-list for extension extendee
-	0, // [0:0] is the sub-list for field type_name
+var file_inspection_proto_depIdxs = []int32{
+	3,  // 0: inspection.VehicleList.vehicles:type_name -> inspection.Vehicle
+	8,  // 1: inspection.UpdateChecksRequest.checks:type_name -> inspection.InspectionChecks
+	10, // 2: inspection.InspectionList.inspections:type_name -> inspection.Inspection
+	0,  // 3: inspection.InspectionService.Health:input_type -> inspection.Empty
+	2,  // 4: inspection.InspectionService.CreateVehicle:input_type -> inspection.CreateVehicleRequest
+	0,  // 5: inspection.InspectionService.ListVehicles:input_type -> inspection.Empty
+	5,  // 6: inspection.InspectionService.GetVehicle:input_type -> inspection.GetVehicleRequest
+	6,  // 7: inspection.InspectionService.CreateInspection:input_type -> inspection.CreateInspectionRequest
+	0,  // 8: inspection.InspectionService.ListInspections:input_type -> inspection.Empty
+	7,  // 9: inspection.InspectionService.GetInspection:input_type -> inspection.GetInspectionRequest
+	9,  // 10: inspection.InspectionService.UpdateChecks:input_type -> inspection.UpdateChecksRequest
+	7,  // 11: inspection.InspectionService.CompleteInspection:input_type -> inspection.GetInspectionRequest
+	1,  // 12: inspection.InspectionService.Health:output_type -> inspection.HealthResponse
+	3,  // 13: inspection.InspectionService.CreateVehicle:output_type -> inspection.Vehicle
+	4,  // 14: inspection.InspectionService.ListVehicles:output_type -> inspection.VehicleList
+	3,  // 15: inspection.InspectionService.GetVehicle:output_type -> inspection.Vehicle
+	10, // 16: inspection.InspectionService.CreateInspection:output_type -> inspection.Inspection
+	11, // 17: inspection.InspectionService.ListInspections:output_type -> inspection.InspectionList
+	10, // 18: inspection.InspectionService.GetInspection:output_type -> inspection.Inspection
+	10, // 19: inspection.InspectionService.UpdateChecks:output_type -> inspection.Inspection
+	10, // 20: inspection.InspectionService.CompleteInspection:output_type -> inspection.Inspection
+	12, // [12:21] is the sub-list for method output_type
+	3,  // [3:12] is the sub-list for method input_type
+	3,  // [3:3] is the sub-list for extension type_name
+	3,  // [3:3] is the sub-list for extension extendee
+	0,  // [0:3] is the sub-list for field type_name
 }
 
-func init() { file_api_inspection_proto_init() }
-func file_api_inspection_proto_init() {
-	if File_api_inspection_proto != nil {
+func init() { file_inspection_proto_init() }
+func file_inspection_proto_init() {
+	if File_inspection_proto != nil {
 		return
 	}
-	file_api_inspection_proto_msgTypes[1].OneofWrappers = []any{}
+	file_inspection_proto_msgTypes[8].OneofWrappers = []any{}
+	file_inspection_proto_msgTypes[10].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
-			RawDescriptor: unsafe.Slice(unsafe.StringData(file_api_inspection_proto_rawDesc), len(file_api_inspection_proto_rawDesc)),
+			RawDescriptor: unsafe.Slice(unsafe.StringData(file_inspection_proto_rawDesc), len(file_inspection_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   2,
+			NumMessages:   12,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
-		GoTypes:           file_api_inspection_proto_goTypes,
-		DependencyIndexes: file_api_inspection_proto_depIdxs,
-		MessageInfos:      file_api_inspection_proto_msgTypes,
+		GoTypes:           file_inspection_proto_goTypes,
+		DependencyIndexes: file_inspection_proto_depIdxs,
+		MessageInfos:      file_inspection_proto_msgTypes,
 	}.Build()
-	File_api_inspection_proto = out.File
-	file_api_inspection_proto_goTypes = nil
-	file_api_inspection_proto_depIdxs = nil
+	File_inspection_proto = out.File
+	file_inspection_proto_goTypes = nil
+	file_inspection_proto_depIdxs = nil
 }

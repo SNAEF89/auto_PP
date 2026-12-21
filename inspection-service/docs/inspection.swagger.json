@@ -1,0 +1,465 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "inspection.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "InspectionService"
+    }
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Проверить доступность сервиса.",
+        "operationId": "InspectionService_Health",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/inspectionHealthResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "tags": [
+          "InspectionService"
+        ]
+      }
+    },
+    "/inspections": {
+      "get": {
+        "summary": "Получить список техосмотров.",
+        "operationId": "InspectionService_ListInspections",
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "$ref": "#/definitions/inspectionInspection"
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "tags": [
+          "InspectionService"
+        ]
+      },
+      "post": {
+        "summary": "Создать черновик техосмотра.",
+        "operationId": "InspectionService_CreateInspection",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/inspectionInspection"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/inspectionCreateInspectionRequest"
+            }
+          }
+        ],
+        "tags": [
+          "InspectionService"
+        ]
+      }
+    },
+    "/inspections/{inspection_id}": {
+      "get": {
+        "summary": "Получить результаты техосмотра, в том числе для сервиса заключений.",
+        "operationId": "InspectionService_GetInspection",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/inspectionInspection"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "inspection_id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          }
+        ],
+        "tags": [
+          "InspectionService"
+        ]
+      }
+    },
+    "/inspections/{inspection_id}/checks": {
+      "put": {
+        "summary": "Сохранить результаты всех пяти проверок.",
+        "operationId": "InspectionService_UpdateChecks",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/inspectionInspection"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "inspection_id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          },
+          {
+            "name": "checks",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/inspectionInspectionChecks"
+            }
+          }
+        ],
+        "tags": [
+          "InspectionService"
+        ]
+      }
+    },
+    "/inspections/{inspection_id}/complete": {
+      "post": {
+        "summary": "Завершить техосмотр и поставить событие в очередь отправки Kafka.",
+        "operationId": "InspectionService_CompleteInspection",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/inspectionInspection"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "inspection_id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          }
+        ],
+        "tags": [
+          "InspectionService"
+        ]
+      }
+    },
+    "/vehicles": {
+      "get": {
+        "summary": "Получить список автомобилей.",
+        "operationId": "InspectionService_ListVehicles",
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "$ref": "#/definitions/inspectionVehicle"
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "tags": [
+          "InspectionService"
+        ]
+      },
+      "post": {
+        "summary": "Зарегистрировать автомобиль.",
+        "operationId": "InspectionService_CreateVehicle",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/inspectionVehicle"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/inspectionCreateVehicleRequest"
+            }
+          }
+        ],
+        "tags": [
+          "InspectionService"
+        ]
+      }
+    },
+    "/vehicles/{id}": {
+      "get": {
+        "summary": "Получить автомобиль по идентификатору.",
+        "operationId": "InspectionService_GetVehicle",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/inspectionVehicle"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          }
+        ],
+        "tags": [
+          "InspectionService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "inspectionCreateInspectionRequest": {
+      "type": "object",
+      "properties": {
+        "vehicle_id": {
+          "type": "string",
+          "format": "int64"
+        }
+      }
+    },
+    "inspectionCreateVehicleRequest": {
+      "type": "object",
+      "properties": {
+        "vin": {
+          "type": "string"
+        },
+        "plate_number": {
+          "type": "string"
+        },
+        "brand": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        }
+      }
+    },
+    "inspectionHealthResponse": {
+      "type": "object",
+      "properties": {
+        "service": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        }
+      }
+    },
+    "inspectionInspection": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "int64",
+          "description": "Номера полей 1–7 сохранены от прежнего GetInspectionResponse."
+        },
+        "status": {
+          "type": "string"
+        },
+        "brakes_ok": {
+          "type": "boolean"
+        },
+        "steering_ok": {
+          "type": "boolean"
+        },
+        "lights_ok": {
+          "type": "boolean"
+        },
+        "tires_ok": {
+          "type": "boolean"
+        },
+        "wipers_ok": {
+          "type": "boolean"
+        },
+        "vehicle_id": {
+          "type": "string",
+          "format": "int64"
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "completed_at": {
+          "type": "string"
+        }
+      }
+    },
+    "inspectionInspectionChecks": {
+      "type": "object",
+      "properties": {
+        "brakes_ok": {
+          "type": "boolean"
+        },
+        "steering_ok": {
+          "type": "boolean"
+        },
+        "lights_ok": {
+          "type": "boolean"
+        },
+        "tires_ok": {
+          "type": "boolean"
+        },
+        "wipers_ok": {
+          "type": "boolean"
+        }
+      }
+    },
+    "inspectionInspectionList": {
+      "type": "object",
+      "properties": {
+        "inspections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/inspectionInspection"
+          }
+        }
+      }
+    },
+    "inspectionVehicle": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "int64"
+        },
+        "vin": {
+          "type": "string"
+        },
+        "plate_number": {
+          "type": "string"
+        },
+        "brand": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        }
+      }
+    },
+    "inspectionVehicleList": {
+      "type": "object",
+      "properties": {
+        "vehicles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/inspectionVehicle"
+          }
+        }
+      }
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    }
+  }
+}

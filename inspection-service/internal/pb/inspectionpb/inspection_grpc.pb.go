@@ -2,7 +2,7 @@
 // versions:
 // - protoc-gen-go-grpc v1.6.2
 // - protoc             v7.36.2
-// source: api/inspection.proto
+// source: inspection.proto
 
 package inspectionpb
 
@@ -19,14 +19,39 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	InspectionService_GetInspection_FullMethodName = "/inspection.InspectionService/GetInspection"
+	InspectionService_Health_FullMethodName             = "/inspection.InspectionService/Health"
+	InspectionService_CreateVehicle_FullMethodName      = "/inspection.InspectionService/CreateVehicle"
+	InspectionService_ListVehicles_FullMethodName       = "/inspection.InspectionService/ListVehicles"
+	InspectionService_GetVehicle_FullMethodName         = "/inspection.InspectionService/GetVehicle"
+	InspectionService_CreateInspection_FullMethodName   = "/inspection.InspectionService/CreateInspection"
+	InspectionService_ListInspections_FullMethodName    = "/inspection.InspectionService/ListInspections"
+	InspectionService_GetInspection_FullMethodName      = "/inspection.InspectionService/GetInspection"
+	InspectionService_UpdateChecks_FullMethodName       = "/inspection.InspectionService/UpdateChecks"
+	InspectionService_CompleteInspection_FullMethodName = "/inspection.InspectionService/CompleteInspection"
 )
 
 // InspectionServiceClient is the client API for InspectionService service.
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type InspectionServiceClient interface {
-	GetInspection(ctx context.Context, in *GetInspectionRequest, opts ...grpc.CallOption) (*GetInspectionResponse, error)
+	// Проверить доступность сервиса.
+	Health(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*HealthResponse, error)
+	// Зарегистрировать автомобиль.
+	CreateVehicle(ctx context.Context, in *CreateVehicleRequest, opts ...grpc.CallOption) (*Vehicle, error)
+	// Получить список автомобилей.
+	ListVehicles(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*VehicleList, error)
+	// Получить автомобиль по идентификатору.
+	GetVehicle(ctx context.Context, in *GetVehicleRequest, opts ...grpc.CallOption) (*Vehicle, error)
+	// Создать черновик техосмотра.
+	CreateInspection(ctx context.Context, in *CreateInspectionRequest, opts ...grpc.CallOption) (*Inspection, error)
+	// Получить список техосмотров.
+	ListInspections(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*InspectionList, error)
+	// Получить результаты техосмотра, в том числе для сервиса заключений.
+	GetInspection(ctx context.Context, in *GetInspectionRequest, opts ...grpc.CallOption) (*Inspection, error)
+	// Сохранить результаты всех пяти проверок.
+	UpdateChecks(ctx context.Context, in *UpdateChecksRequest, opts ...grpc.CallOption) (*Inspection, error)
+	// Завершить техосмотр и поставить событие в очередь отправки Kafka.
+	CompleteInspection(ctx context.Context, in *GetInspectionRequest, opts ...grpc.CallOption) (*Inspection, error)
 }
 
 type inspectionServiceClient struct {
@@ -37,10 +62,90 @@ func NewInspectionServiceClient(cc grpc.ClientConnInterface) InspectionServiceCl
 	return &inspectionServiceClient{cc}
 }
 
-func (c *inspectionServiceClient) GetInspection(ctx context.Context, in *GetInspectionRequest, opts ...grpc.CallOption) (*GetInspectionResponse, error) {
+func (c *inspectionServiceClient) Health(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*HealthResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GetInspectionResponse)
+	out := new(HealthResponse)
+	err := c.cc.Invoke(ctx, InspectionService_Health_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *inspectionServiceClient) CreateVehicle(ctx context.Context, in *CreateVehicleRequest, opts ...grpc.CallOption) (*Vehicle, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Vehicle)
+	err := c.cc.Invoke(ctx, InspectionService_CreateVehicle_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *inspectionServiceClient) ListVehicles(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*VehicleList, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(VehicleList)
+	err := c.cc.Invoke(ctx, InspectionService_ListVehicles_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *inspectionServiceClient) GetVehicle(ctx context.Context, in *GetVehicleRequest, opts ...grpc.CallOption) (*Vehicle, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Vehicle)
+	err := c.cc.Invoke(ctx, InspectionService_GetVehicle_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *inspectionServiceClient) CreateInspection(ctx context.Context, in *CreateInspectionRequest, opts ...grpc.CallOption) (*Inspection, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Inspection)
+	err := c.cc.Invoke(ctx, InspectionService_CreateInspection_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *inspectionServiceClient) ListInspections(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*InspectionList, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(InspectionList)
+	err := c.cc.Invoke(ctx, InspectionService_ListInspections_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *inspectionServiceClient) GetInspection(ctx context.Context, in *GetInspectionRequest, opts ...grpc.CallOption) (*Inspection, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Inspection)
 	err := c.cc.Invoke(ctx, InspectionService_GetInspection_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *inspectionServiceClient) UpdateChecks(ctx context.Context, in *UpdateChecksRequest, opts ...grpc.CallOption) (*Inspection, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Inspection)
+	err := c.cc.Invoke(ctx, InspectionService_UpdateChecks_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *inspectionServiceClient) CompleteInspection(ctx context.Context, in *GetInspectionRequest, opts ...grpc.CallOption) (*Inspection, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Inspection)
+	err := c.cc.Invoke(ctx, InspectionService_CompleteInspection_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -51,7 +156,24 @@ func (c *inspectionServiceClient) GetInspection(ctx context.Context, in *GetInsp
 // All implementations must embed UnimplementedInspectionServiceServer
 // for forward compatibility.
 type InspectionServiceServer interface {
-	GetInspection(context.Context, *GetInspectionRequest) (*GetInspectionResponse, error)
+	// Проверить доступность сервиса.
+	Health(context.Context, *Empty) (*HealthResponse, error)
+	// Зарегистрировать автомобиль.
+	CreateVehicle(context.Context, *CreateVehicleRequest) (*Vehicle, error)
+	// Получить список автомобилей.
+	ListVehicles(context.Context, *Empty) (*VehicleList, error)
+	// Получить автомобиль по идентификатору.
+	GetVehicle(context.Context, *GetVehicleRequest) (*Vehicle, error)
+	// Создать черновик техосмотра.
+	CreateInspection(context.Context, *CreateInspectionRequest) (*Inspection, error)
+	// Получить список техосмотров.
+	ListInspections(context.Context, *Empty) (*InspectionList, error)
+	// Получить результаты техосмотра, в том числе для сервиса заключений.
+	GetInspection(context.Context, *GetInspectionRequest) (*Inspection, error)
+	// Сохранить результаты всех пяти проверок.
+	UpdateChecks(context.Context, *UpdateChecksRequest) (*Inspection, error)
+	// Завершить техосмотр и поставить событие в очередь отправки Kafka.
+	CompleteInspection(context.Context, *GetInspectionRequest) (*Inspection, error)
 	mustEmbedUnimplementedInspectionServiceServer()
 }
 
@@ -62,8 +184,32 @@ type InspectionServiceServer interface {
 // pointer dereference when methods are called.
 type UnimplementedInspectionServiceServer struct{}
 
-func (UnimplementedInspectionServiceServer) GetInspection(context.Context, *GetInspectionRequest) (*GetInspectionResponse, error) {
+func (UnimplementedInspectionServiceServer) Health(context.Context, *Empty) (*HealthResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method Health not implemented")
+}
+func (UnimplementedInspectionServiceServer) CreateVehicle(context.Context, *CreateVehicleRequest) (*Vehicle, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateVehicle not implemented")
+}
+func (UnimplementedInspectionServiceServer) ListVehicles(context.Context, *Empty) (*VehicleList, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListVehicles not implemented")
+}
+func (UnimplementedInspectionServiceServer) GetVehicle(context.Context, *GetVehicleRequest) (*Vehicle, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetVehicle not implemented")
+}
+func (UnimplementedInspectionServiceServer) CreateInspection(context.Context, *CreateInspectionRequest) (*Inspection, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateInspection not implemented")
+}
+func (UnimplementedInspectionServiceServer) ListInspections(context.Context, *Empty) (*InspectionList, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListInspections not implemented")
+}
+func (UnimplementedInspectionServiceServer) GetInspection(context.Context, *GetInspectionRequest) (*Inspection, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetInspection not implemented")
+}
+func (UnimplementedInspectionServiceServer) UpdateChecks(context.Context, *UpdateChecksRequest) (*Inspection, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateChecks not implemented")
+}
+func (UnimplementedInspectionServiceServer) CompleteInspection(context.Context, *GetInspectionRequest) (*Inspection, error) {
+	return nil, status.Error(codes.Unimplemented, "method CompleteInspection not implemented")
 }
 func (UnimplementedInspectionServiceServer) mustEmbedUnimplementedInspectionServiceServer() {}
 func (UnimplementedInspectionServiceServer) testEmbeddedByValue()                           {}
@@ -86,6 +232,114 @@ func RegisterInspectionServiceServer(s grpc.ServiceRegistrar, srv InspectionServ
 	s.RegisterService(&InspectionService_ServiceDesc, srv)
 }
 
+func _InspectionService_Health_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(Empty)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(InspectionServiceServer).Health(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: InspectionService_Health_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(InspectionServiceServer).Health(ctx, req.(*Empty))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _InspectionService_CreateVehicle_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateVehicleRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(InspectionServiceServer).CreateVehicle(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: InspectionService_CreateVehicle_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(InspectionServiceServer).CreateVehicle(ctx, req.(*CreateVehicleRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _InspectionService_ListVehicles_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(Empty)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(InspectionServiceServer).ListVehicles(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: InspectionService_ListVehicles_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(InspectionServiceServer).ListVehicles(ctx, req.(*Empty))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _InspectionService_GetVehicle_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetVehicleRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(InspectionServiceServer).GetVehicle(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: InspectionService_GetVehicle_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(InspectionServiceServer).GetVehicle(ctx, req.(*GetVehicleRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _InspectionService_CreateInspection_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateInspectionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(InspectionServiceServer).CreateInspection(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: InspectionService_CreateInspection_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(InspectionServiceServer).CreateInspection(ctx, req.(*CreateInspectionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _InspectionService_ListInspections_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(Empty)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(InspectionServiceServer).ListInspections(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: InspectionService_ListInspections_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(InspectionServiceServer).ListInspections(ctx, req.(*Empty))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _InspectionService_GetInspection_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(GetInspectionRequest)
 	if err := dec(in); err != nil {
@@ -104,6 +358,42 @@ func _InspectionService_GetInspection_Handler(srv interface{}, ctx context.Conte
 	return interceptor(ctx, in, info, handler)
 }
 
+func _InspectionService_UpdateChecks_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateChecksRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(InspectionServiceServer).UpdateChecks(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: InspectionService_UpdateChecks_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(InspectionServiceServer).UpdateChecks(ctx, req.(*UpdateChecksRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _InspectionService_CompleteInspection_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetInspectionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(InspectionServiceServer).CompleteInspection(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: InspectionService_CompleteInspection_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(InspectionServiceServer).CompleteInspection(ctx, req.(*GetInspectionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // InspectionService_ServiceDesc is the grpc.ServiceDesc for InspectionService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -112,10 +402,42 @@ var InspectionService_ServiceDesc = grpc.ServiceDesc{
 	HandlerType: (*InspectionServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{
+			MethodName: "Health",
+			Handler:    _InspectionService_Health_Handler,
+		},
+		{
+			MethodName: "CreateVehicle",
+			Handler:    _InspectionService_CreateVehicle_Handler,
+		},
+		{
+			MethodName: "ListVehicles",
+			Handler:    _InspectionService_ListVehicles_Handler,
+		},
+		{
+			MethodName: "GetVehicle",
+			Handler:    _InspectionService_GetVehicle_Handler,
+		},
+		{
+			MethodName: "CreateInspection",
+			Handler:    _InspectionService_CreateInspection_Handler,
+		},
+		{
+			MethodName: "ListInspections",
+			Handler:    _InspectionService_ListInspections_Handler,
+		},
+		{
 			MethodName: "GetInspection",
 			Handler:    _InspectionService_GetInspection_Handler,
 		},
+		{
+			MethodName: "UpdateChecks",
+			Handler:    _InspectionService_UpdateChecks_Handler,
+		},
+		{
+			MethodName: "CompleteInspection",
+			Handler:    _InspectionService_CompleteInspection_Handler,
+		},
 	},
 	Streams:  []grpc.StreamDesc{},
-	Metadata: "api/inspection.proto",
+	Metadata: "inspection.proto",
 }

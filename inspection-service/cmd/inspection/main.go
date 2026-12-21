@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"fmt"
 	"log"
 	"net"
 	"net/http"
@@ -48,14 +47,12 @@ func main() {
 	)
 
 	vehicleService := service.NewVehicleService(cachedRepo)
-	vehicleHandler := api.NewVehicleHandler(vehicleService)
 
 	log.Println("Redis vehicle cache configured")
 
 	// Репозиторий технических осмотров
 	inspectionRepo := storage.NewInspectionRepository(db)
 	inspectionService := service.NewInspectionService(inspectionRepo)
-	inspectionHandler := api.NewInspectionHandler(inspectionService)
 
 	// Kafka Producer
 	kafkaSettings := config.LoadKafkaSettings()
@@ -85,10 +82,11 @@ func main() {
 	}
 
 	grpcServer := grpc.NewServer()
+	defer grpcServer.Stop()
 
 	inspectionpb.RegisterInspectionServiceServer(
 		grpcServer,
-		api.NewGRPCServer(inspectionService),
+		api.NewGRPCServer(vehicleService, inspectionService),
 	)
 
 	go func() {
@@ -99,13 +97,13 @@ func main() {
 		}
 	}()
 
-	// HTTP-сервер
+	// HTTP requests are forwarded to the local gRPC server.
+	gateway, err := api.NewGateway(context.Background(), listener.Addr().String())
+	if err != nil {
+		log.Fatal("Gateway error: ", err)
+	}
 	mux := http.NewServeMux()
-
-	mux.HandleFunc("GET /health", healthHandler)
-
-	vehicleHandler.RegisterRoutes(mux)
-	inspectionHandler.RegisterRoutes(mux)
+	mux.Handle("/", gateway)
 
 	// Swagger
 	docs.RegisterInspectionSwagger(mux)
@@ -117,9 +115,4 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-}
-
-func healthHandler(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "application/json")
-	fmt.Fprint(w, `{"service":"inspection","status":"ok"}`)
 }

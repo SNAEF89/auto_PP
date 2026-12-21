@@ -56,7 +56,7 @@ func (c *GRPCInspectionClient) GetInspection(
 	}
 
 	result := models.InspectionResult{
-		InspectionID: response.InspectionId,
+		InspectionID: response.Id,
 		Status:       response.Status,
 		BrakesOK:     response.BrakesOk,
 		SteeringOK:   response.SteeringOk,

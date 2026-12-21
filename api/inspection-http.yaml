@@ -1,0 +1,27 @@
+type: google.api.Service
+config_version: 3
+http:
+  rules:
+    - selector: inspection.InspectionService.Health
+      get: /health
+    - selector: inspection.InspectionService.CreateVehicle
+      post: /vehicles
+      body: "*"
+    - selector: inspection.InspectionService.ListVehicles
+      get: /vehicles
+      response_body: vehicles
+    - selector: inspection.InspectionService.GetVehicle
+      get: /vehicles/{id}
+    - selector: inspection.InspectionService.CreateInspection
+      post: /inspections
+      body: "*"
+    - selector: inspection.InspectionService.ListInspections
+      get: /inspections
+      response_body: inspections
+    - selector: inspection.InspectionService.GetInspection
+      get: /inspections/{inspection_id}
+    - selector: inspection.InspectionService.UpdateChecks
+      put: /inspections/{inspection_id}/checks
+      body: checks
+    - selector: inspection.InspectionService.CompleteInspection
+      post: /inspections/{inspection_id}/complete

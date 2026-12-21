@@ -7,7 +7,7 @@ import (
 	httpSwagger "github.com/swaggo/http-swagger/v2"
 )
 
-//go:embed inspection.yaml
+//go:embed inspection.swagger.json
 var inspectionSpec []byte
 
 func RegisterInspectionSwagger(mux *http.ServeMux) {
@@ -19,11 +19,11 @@ func registerSwagger(
 	spec []byte,
 ) {
 	mux.HandleFunc(
-		"GET /swagger/openapi.yaml",
+		"GET /swagger/openapi.json",
 		func(w http.ResponseWriter, r *http.Request) {
 			w.Header().Set(
 				"Content-Type",
-				"application/yaml; charset=utf-8",
+				"application/json; charset=utf-8",
 			)
 
 			w.Write(spec)
@@ -45,7 +45,7 @@ func registerSwagger(
 	mux.Handle(
 		"GET /swagger/",
 		httpSwagger.Handler(
-			httpSwagger.URL("/swagger/openapi.yaml"),
+			httpSwagger.URL("/swagger/openapi.json"),
 			httpSwagger.DocExpansion("list"),
 		),
 	)

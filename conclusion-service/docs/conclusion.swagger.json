@@ -1,0 +1,219 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "conclusion.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "ConclusionService"
+    }
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/conclusions": {
+      "get": {
+        "summary": "Получить список заключений.",
+        "operationId": "ConclusionService_ListConclusions",
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "$ref": "#/definitions/conclusionConclusion"
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "tags": [
+          "ConclusionService"
+        ]
+      }
+    },
+    "/conclusions/generate": {
+      "post": {
+        "summary": "Сформировать заключение вручную, получив результаты по gRPC.",
+        "operationId": "ConclusionService_Generate",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/conclusionConclusion"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/conclusionInspectionRequest"
+            }
+          }
+        ],
+        "tags": [
+          "ConclusionService"
+        ]
+      }
+    },
+    "/conclusions/{inspection_id}": {
+      "get": {
+        "summary": "Получить заключение по идентификатору техосмотра.",
+        "operationId": "ConclusionService_GetConclusion",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/conclusionConclusion"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "inspection_id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          }
+        ],
+        "tags": [
+          "ConclusionService"
+        ]
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "Проверить доступность сервиса.",
+        "operationId": "ConclusionService_Health",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/conclusionHealthResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "tags": [
+          "ConclusionService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "conclusionConclusion": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "int64"
+        },
+        "inspection_id": {
+          "type": "string",
+          "format": "int64"
+        },
+        "passed": {
+          "type": "boolean"
+        },
+        "comment": {
+          "type": "string"
+        },
+        "created_at": {
+          "type": "string"
+        }
+      }
+    },
+    "conclusionConclusionList": {
+      "type": "object",
+      "properties": {
+        "conclusions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/conclusionConclusion"
+          }
+        }
+      }
+    },
+    "conclusionHealthResponse": {
+      "type": "object",
+      "properties": {
+        "service": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        }
+      }
+    },
+    "conclusionInspectionRequest": {
+      "type": "object",
+      "properties": {
+        "inspection_id": {
+          "type": "string",
+          "format": "int64"
+        }
+      }
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    }
+  }
+}

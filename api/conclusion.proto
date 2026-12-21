@@ -1,0 +1,38 @@
+syntax = "proto3";
+
+package conclusion;
+option go_package = "auto_PP/api/conclusionpb";
+
+service ConclusionService {
+    // Проверить доступность сервиса.
+    rpc Health(Empty) returns (HealthResponse);
+    // Получить заключение по идентификатору техосмотра.
+    rpc GetConclusion(InspectionRequest) returns (Conclusion);
+    // Получить список заключений.
+    rpc ListConclusions(Empty) returns (ConclusionList);
+    // Сформировать заключение вручную, получив результаты по gRPC.
+    rpc Generate(InspectionRequest) returns (Conclusion);
+}
+
+message Empty {}
+
+message HealthResponse {
+    string service = 1;
+    string status = 2;
+}
+
+message InspectionRequest {
+    int64 inspection_id = 1;
+}
+
+message Conclusion {
+    int64 id = 1;
+    int64 inspection_id = 2;
+    bool passed = 3;
+    string comment = 4;
+    string created_at = 5;
+}
+
+message ConclusionList {
+    repeated Conclusion conclusions = 1;
+}
