@@ -1,4 +1,4 @@
-package conclusion
+package consumer
 
 import (
 	"context"
@@ -7,12 +7,13 @@ import (
 	"time"
 
 	"auto_PP/conclusion-service/internal/events"
+	"auto_PP/conclusion-service/internal/models"
 
 	"github.com/twmb/franz-go/pkg/kgo"
 )
 
 type ConclusionGenerator interface {
-	GenerateByID(ctx context.Context, id int64) (Conclusion, error)
+	GenerateByID(ctx context.Context, id int64) (models.Conclusion, error)
 }
 
 func RunKafkaConsumer(

@@ -1,17 +1,25 @@
-package inspection
+package cache
 
 import (
 	"context"
 	"log"
+
+	"auto_PP/inspection-service/internal/models"
 )
 
+type vehicleRepository interface {
+	Create(ctx context.Context, vehicle *models.Vehicle) error
+	GetAll(ctx context.Context) ([]models.Vehicle, error)
+	GetByID(ctx context.Context, id int64) (models.Vehicle, error)
+}
+
 type CachedVehicleRepository struct {
-	repo  VehicleRepository
+	repo  vehicleRepository
 	cache VehicleCache
 }
 
 func NewCachedVehicleRepository(
-	repo VehicleRepository,
+	repo vehicleRepository,
 	cache VehicleCache,
 ) *CachedVehicleRepository {
 	return &CachedVehicleRepository{
@@ -22,21 +30,21 @@ func NewCachedVehicleRepository(
 
 func (r *CachedVehicleRepository) Create(
 	ctx context.Context,
-	vehicle *Vehicle,
+	vehicle *models.Vehicle,
 ) error {
 	return r.repo.Create(ctx, vehicle)
 }
 
 func (r *CachedVehicleRepository) GetAll(
 	ctx context.Context,
-) ([]Vehicle, error) {
+) ([]models.Vehicle, error) {
 	return r.repo.GetAll(ctx)
 }
 
 func (r *CachedVehicleRepository) GetByID(
 	ctx context.Context,
 	id int64,
-) (Vehicle, error) {
+) (models.Vehicle, error) {
 	vehicle, found, err := r.cache.Get(ctx, id)
 
 	if err != nil {
@@ -52,7 +60,7 @@ func (r *CachedVehicleRepository) GetByID(
 
 	vehicle, err = r.repo.GetByID(ctx, id)
 	if err != nil {
-		return Vehicle{}, err
+		return models.Vehicle{}, err
 	}
 
 	if err := r.cache.Set(ctx, vehicle); err != nil {

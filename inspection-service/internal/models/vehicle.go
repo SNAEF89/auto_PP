@@ -1,4 +1,4 @@
-package inspection
+package models
 
 type Vehicle struct {
 	ID          int64  `json:"id"`

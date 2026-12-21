@@ -1,22 +1,27 @@
-package inspection
+package api
 
 import (
 	"context"
 	"errors"
 	"log"
 
+	"auto_PP/inspection-service/internal/models"
 	"auto_PP/inspection-service/internal/pb/inspectionpb"
 
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
 
-type GRPCServer struct {
-	inspectionpb.UnimplementedInspectionServiceServer
-	service *InspectionService
+type inspectionReader interface {
+	GetByID(ctx context.Context, id int64) (models.Inspection, error)
 }
 
-func NewGRPCServer(service *InspectionService) *GRPCServer {
+type GRPCServer struct {
+	inspectionpb.UnimplementedInspectionServiceServer
+	service inspectionReader
+}
+
+func NewGRPCServer(service inspectionReader) *GRPCServer {
 	return &GRPCServer{service: service}
 }
 
@@ -27,10 +32,10 @@ func (s *GRPCServer) GetInspection(
 	item, err := s.service.GetByID(ctx, req.GetInspectionId())
 
 	switch {
-	case errors.Is(err, ErrInvalidInspectionID):
+	case errors.Is(err, models.ErrInvalidInspectionID):
 		return nil, status.Error(codes.InvalidArgument, err.Error())
 
-	case errors.Is(err, ErrInspectionNotFound):
+	case errors.Is(err, models.ErrInspectionNotFound):
 		return nil, status.Error(codes.NotFound, err.Error())
 
 	case err != nil:

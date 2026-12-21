@@ -1,14 +1,16 @@
-package inspection
+package service
 
 import (
 	"context"
 	"errors"
 	"testing"
+
+	"auto_PP/inspection-service/internal/models"
 )
 
 type mockInspectionRepository struct {
-	item          Inspection
-	items         []Inspection
+	item          models.Inspection
+	items         []models.Inspection
 	err           error
 	createCalls   int
 	getCalls      int
@@ -16,13 +18,13 @@ type mockInspectionRepository struct {
 	completeCalls int
 
 	lastID     int64
-	lastChecks InspectionChecks
+	lastChecks models.InspectionChecks
 }
 
 func (m *mockInspectionRepository) Create(
 	ctx context.Context,
 	vehicleID int64,
-) (Inspection, error) {
+) (models.Inspection, error) {
 	m.createCalls++
 	m.lastID = vehicleID
 	return m.item, m.err
@@ -30,14 +32,14 @@ func (m *mockInspectionRepository) Create(
 
 func (m *mockInspectionRepository) GetAll(
 	ctx context.Context,
-) ([]Inspection, error) {
+) ([]models.Inspection, error) {
 	return m.items, m.err
 }
 
 func (m *mockInspectionRepository) GetByID(
 	ctx context.Context,
 	id int64,
-) (Inspection, error) {
+) (models.Inspection, error) {
 	m.getCalls++
 	m.lastID = id
 	return m.item, m.err
@@ -46,8 +48,8 @@ func (m *mockInspectionRepository) GetByID(
 func (m *mockInspectionRepository) UpdateChecks(
 	ctx context.Context,
 	id int64,
-	checks InspectionChecks,
-) (Inspection, error) {
+	checks models.InspectionChecks,
+) (models.Inspection, error) {
 	m.updateCalls++
 	m.lastID = id
 	m.lastChecks = checks
@@ -60,7 +62,7 @@ func (m *mockInspectionRepository) UpdateChecks(
 func (m *mockInspectionRepository) Complete(
 	ctx context.Context,
 	id int64,
-) (Inspection, error) {
+) (models.Inspection, error) {
 	m.completeCalls++
 	m.lastID = id
 	m.item.Status = "completed"
@@ -72,8 +74,8 @@ func inspectionBool(value bool) *bool {
 	return &value
 }
 
-func validInspectionChecks() InspectionChecks {
-	return InspectionChecks{
+func validInspectionChecks() models.InspectionChecks {
+	return models.InspectionChecks{
 		BrakesOK:   inspectionBool(true),
 		SteeringOK: inspectionBool(true),
 		LightsOK:   inspectionBool(true),
@@ -82,8 +84,8 @@ func validInspectionChecks() InspectionChecks {
 	}
 }
 
-func validDraftInspection() Inspection {
-	return Inspection{
+func validDraftInspection() models.Inspection {
+	return models.Inspection{
 		ID:               1,
 		VehicleID:        1,
 		Status:           "draft",
@@ -93,7 +95,7 @@ func validDraftInspection() Inspection {
 
 func TestInspectionCreateSuccess(t *testing.T) {
 	repo := &mockInspectionRepository{
-		item: Inspection{
+		item: models.Inspection{
 			ID:        1,
 			VehicleID: 1,
 			Status:    "draft",
@@ -128,7 +130,7 @@ func TestInspectionCreateInvalidVehicleID(t *testing.T) {
 	for _, id := range []int64{0, -1} {
 		_, err := service.Create(context.Background(), id)
 
-		if !errors.Is(err, ErrInvalidID) {
+		if !errors.Is(err, models.ErrInvalidID) {
 			t.Errorf("expected ErrInvalidID, got %v", err)
 		}
 	}
@@ -140,21 +142,21 @@ func TestInspectionCreateInvalidVehicleID(t *testing.T) {
 
 func TestInspectionCreateVehicleNotFound(t *testing.T) {
 	repo := &mockInspectionRepository{
-		err: ErrVehicleNotFound,
+		err: models.ErrVehicleNotFound,
 	}
 
 	service := NewInspectionService(repo)
 
 	_, err := service.Create(context.Background(), 999999)
 
-	if !errors.Is(err, ErrVehicleNotFound) {
+	if !errors.Is(err, models.ErrVehicleNotFound) {
 		t.Errorf("expected ErrVehicleNotFound, got %v", err)
 	}
 }
 
 func TestInspectionGetAll(t *testing.T) {
 	repo := &mockInspectionRepository{
-		items: []Inspection{
+		items: []models.Inspection{
 			validDraftInspection(),
 		},
 	}
@@ -221,7 +223,7 @@ func TestInspectionGetByIDInvalid(t *testing.T) {
 	for _, id := range []int64{0, -1} {
 		_, err := service.GetByID(context.Background(), id)
 
-		if !errors.Is(err, ErrInvalidInspectionID) {
+		if !errors.Is(err, models.ErrInvalidInspectionID) {
 			t.Errorf("expected ErrInvalidInspectionID, got %v", err)
 		}
 	}
@@ -233,14 +235,14 @@ func TestInspectionGetByIDInvalid(t *testing.T) {
 
 func TestInspectionGetByIDNotFound(t *testing.T) {
 	repo := &mockInspectionRepository{
-		err: ErrInspectionNotFound,
+		err: models.ErrInspectionNotFound,
 	}
 
 	service := NewInspectionService(repo)
 
 	_, err := service.GetByID(context.Background(), 999999)
 
-	if !errors.Is(err, ErrInspectionNotFound) {
+	if !errors.Is(err, models.ErrInspectionNotFound) {
 		t.Errorf("expected ErrInspectionNotFound, got %v", err)
 	}
 }
@@ -282,7 +284,7 @@ func TestInspectionUpdateChecksSuccess(t *testing.T) {
 
 func TestInspectionUpdateChecksNotFound(t *testing.T) {
 	repo := &mockInspectionRepository{
-		err: ErrInspectionNotFound,
+		err: models.ErrInspectionNotFound,
 	}
 
 	service := NewInspectionService(repo)
@@ -293,7 +295,7 @@ func TestInspectionUpdateChecksNotFound(t *testing.T) {
 		validInspectionChecks(),
 	)
 
-	if !errors.Is(err, ErrInspectionNotFound) {
+	if !errors.Is(err, models.ErrInspectionNotFound) {
 		t.Errorf("expected ErrInspectionNotFound, got %v", err)
 	}
 
@@ -318,7 +320,7 @@ func TestInspectionUpdateCompleted(t *testing.T) {
 		validInspectionChecks(),
 	)
 
-	if !errors.Is(err, ErrInspectionCompleted) {
+	if !errors.Is(err, models.ErrInspectionCompleted) {
 		t.Errorf("expected ErrInspectionCompleted, got %v", err)
 	}
 
@@ -343,7 +345,7 @@ func TestInspectionUpdateIncompleteChecks(t *testing.T) {
 		checks,
 	)
 
-	if !errors.Is(err, ErrInspectionIncomplete) {
+	if !errors.Is(err, models.ErrInspectionIncomplete) {
 		t.Errorf("expected ErrInspectionIncomplete, got %v", err)
 	}
 
@@ -376,14 +378,14 @@ func TestInspectionCompleteSuccess(t *testing.T) {
 
 func TestInspectionCompleteNotFound(t *testing.T) {
 	repo := &mockInspectionRepository{
-		err: ErrInspectionNotFound,
+		err: models.ErrInspectionNotFound,
 	}
 
 	service := NewInspectionService(repo)
 
 	_, err := service.Complete(context.Background(), 999999)
 
-	if !errors.Is(err, ErrInspectionNotFound) {
+	if !errors.Is(err, models.ErrInspectionNotFound) {
 		t.Errorf("expected ErrInspectionNotFound, got %v", err)
 	}
 
@@ -404,7 +406,7 @@ func TestInspectionCompleteAlreadyCompleted(t *testing.T) {
 
 	_, err := service.Complete(context.Background(), 1)
 
-	if !errors.Is(err, ErrInspectionCompleted) {
+	if !errors.Is(err, models.ErrInspectionCompleted) {
 		t.Errorf("expected ErrInspectionCompleted, got %v", err)
 	}
 
@@ -425,7 +427,7 @@ func TestInspectionCompleteIncomplete(t *testing.T) {
 
 	_, err := service.Complete(context.Background(), 1)
 
-	if !errors.Is(err, ErrInspectionIncomplete) {
+	if !errors.Is(err, models.ErrInspectionIncomplete) {
 		t.Errorf("expected ErrInspectionIncomplete, got %v", err)
 	}
 
@@ -437,52 +439,52 @@ func TestInspectionCompleteIncomplete(t *testing.T) {
 func TestAllChecksFilled(t *testing.T) {
 	tests := []struct {
 		name   string
-		change func(*InspectionChecks)
+		change func(*models.InspectionChecks)
 		want   bool
 	}{
 		{
 			name:   "all checks filled",
-			change: func(c *InspectionChecks) {},
+			change: func(c *models.InspectionChecks) {},
 			want:   true,
 		},
 		{
 			name: "missing brakes",
-			change: func(c *InspectionChecks) {
+			change: func(c *models.InspectionChecks) {
 				c.BrakesOK = nil
 			},
 			want: false,
 		},
 		{
 			name: "missing steering",
-			change: func(c *InspectionChecks) {
+			change: func(c *models.InspectionChecks) {
 				c.SteeringOK = nil
 			},
 			want: false,
 		},
 		{
 			name: "missing lights",
-			change: func(c *InspectionChecks) {
+			change: func(c *models.InspectionChecks) {
 				c.LightsOK = nil
 			},
 			want: false,
 		},
 		{
 			name: "missing tires",
-			change: func(c *InspectionChecks) {
+			change: func(c *models.InspectionChecks) {
 				c.TiresOK = nil
 			},
 			want: false,
 		},
 		{
 			name: "missing wipers",
-			change: func(c *InspectionChecks) {
+			change: func(c *models.InspectionChecks) {
 				c.WipersOK = nil
 			},
 			want: false,
 		},
 		{
 			name: "all checks failed but filled",
-			change: func(c *InspectionChecks) {
+			change: func(c *models.InspectionChecks) {
 				c.BrakesOK = inspectionBool(false)
 				c.SteeringOK = inspectionBool(false)
 				c.LightsOK = inspectionBool(false)

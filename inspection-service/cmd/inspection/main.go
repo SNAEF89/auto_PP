@@ -11,8 +11,12 @@ import (
 
 	"auto_PP/inspection-service/config"
 	"auto_PP/inspection-service/docs"
-	"auto_PP/inspection-service/internal/inspection"
+	"auto_PP/inspection-service/internal/api"
+	"auto_PP/inspection-service/internal/cache"
 	"auto_PP/inspection-service/internal/pb/inspectionpb"
+	"auto_PP/inspection-service/internal/producer"
+	"auto_PP/inspection-service/internal/service"
+	"auto_PP/inspection-service/internal/storage"
 
 	"google.golang.org/grpc"
 )
@@ -31,32 +35,32 @@ func main() {
 	defer redisClient.Close()
 
 	// Репозиторий автомобилей
-	vehicleRepo := inspection.NewVehicleRepository(db)
+	vehicleRepo := storage.NewVehicleRepository(db)
 
-	vehicleCache := inspection.NewRedisVehicleCache(
+	vehicleCache := cache.NewRedisVehicleCache(
 		redisClient,
 		5*time.Minute,
 	)
 
-	cachedRepo := inspection.NewCachedVehicleRepository(
+	cachedRepo := cache.NewCachedVehicleRepository(
 		vehicleRepo,
 		vehicleCache,
 	)
 
-	vehicleService := inspection.NewVehicleService(cachedRepo)
-	vehicleHandler := inspection.NewVehicleHandler(vehicleService)
+	vehicleService := service.NewVehicleService(cachedRepo)
+	vehicleHandler := api.NewVehicleHandler(vehicleService)
 
 	log.Println("Redis vehicle cache configured")
 
 	// Репозиторий технических осмотров
-	inspectionRepo := inspection.NewInspectionRepository(db)
-	inspectionService := inspection.NewInspectionService(inspectionRepo)
-	inspectionHandler := inspection.NewInspectionHandler(inspectionService)
+	inspectionRepo := storage.NewInspectionRepository(db)
+	inspectionService := service.NewInspectionService(inspectionRepo)
+	inspectionHandler := api.NewInspectionHandler(inspectionService)
 
 	// Kafka Producer
 	kafkaSettings := config.LoadKafkaSettings()
 
-	producer, err := inspection.NewKafkaProducer(
+	kafkaProducer, err := producer.NewKafkaProducer(
 		kafkaSettings.Broker,
 		kafkaSettings.Topic,
 		inspectionRepo,
@@ -65,9 +69,9 @@ func main() {
 	if err != nil {
 		log.Fatal("Kafka producer error: ", err)
 	}
-	defer producer.Close()
+	defer kafkaProducer.Close()
 
-	go producer.Run(context.Background())
+	go kafkaProducer.Run(context.Background())
 
 	// gRPC-сервер
 	grpcAddress := os.Getenv("INSPECTION_GRPC_LISTEN")
@@ -84,7 +88,7 @@ func main() {
 
 	inspectionpb.RegisterInspectionServiceServer(
 		grpcServer,
-		inspection.NewGRPCServer(inspectionService),
+		api.NewGRPCServer(inspectionService),
 	)
 
 	go func() {

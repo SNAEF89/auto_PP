@@ -1,4 +1,4 @@
-package inspection
+package cache
 
 import (
 	"context"
@@ -7,12 +7,14 @@ import (
 	"strconv"
 	"time"
 
+	"auto_PP/inspection-service/internal/models"
+
 	"github.com/redis/go-redis/v9"
 )
 
 type VehicleCache interface {
-	Get(ctx context.Context, id int64) (Vehicle, bool, error)
-	Set(ctx context.Context, vehicle Vehicle) error
+	Get(ctx context.Context, id int64) (models.Vehicle, bool, error)
+	Set(ctx context.Context, vehicle models.Vehicle) error
 }
 
 type RedisVehicleCache struct {
@@ -37,7 +39,7 @@ func vehicleCacheKey(id int64) string {
 func (c *RedisVehicleCache) Get(
 	ctx context.Context,
 	id int64,
-) (Vehicle, bool, error) {
+) (models.Vehicle, bool, error) {
 	ctx, cancel := context.WithTimeout(ctx, 500*time.Millisecond)
 	defer cancel()
 
@@ -47,17 +49,17 @@ func (c *RedisVehicleCache) Get(
 	).Bytes()
 
 	if errors.Is(err, redis.Nil) {
-		return Vehicle{}, false, nil
+		return models.Vehicle{}, false, nil
 	}
 
 	if err != nil {
-		return Vehicle{}, false, err
+		return models.Vehicle{}, false, err
 	}
 
-	var vehicle Vehicle
+	var vehicle models.Vehicle
 
 	if err := json.Unmarshal(data, &vehicle); err != nil {
-		return Vehicle{}, false, err
+		return models.Vehicle{}, false, err
 	}
 
 	return vehicle, true, nil
@@ -65,7 +67,7 @@ func (c *RedisVehicleCache) Get(
 
 func (c *RedisVehicleCache) Set(
 	ctx context.Context,
-	vehicle Vehicle,
+	vehicle models.Vehicle,
 ) error {
 	ctx, cancel := context.WithTimeout(ctx, 500*time.Millisecond)
 	defer cancel()

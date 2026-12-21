@@ -1,4 +1,4 @@
-package inspection
+package producer
 
 import (
 	"context"
@@ -13,6 +13,11 @@ import (
 
 	"github.com/twmb/franz-go/pkg/kgo"
 )
+
+type OutboxRepository interface {
+	NextPending(ctx context.Context) (int64, error)
+	MarkPublished(ctx context.Context, id int64) error
+}
 
 type KafkaProducer struct {
 	client *kgo.Client

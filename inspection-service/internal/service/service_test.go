@@ -1,26 +1,28 @@
-package inspection
+package service
 
 import (
 	"context"
 	"errors"
 	"strings"
 	"testing"
+
+	"auto_PP/inspection-service/internal/models"
 )
 
 type mockVehicleRepository struct {
-	vehicle      Vehicle
-	vehicles     []Vehicle
+	vehicle      models.Vehicle
+	vehicles     []models.Vehicle
 	createErr    error
 	getAllErr    error
 	getByIDErr   error
 	createCalls  int
 	getByIDCalls int
-	created      Vehicle
+	created      models.Vehicle
 }
 
 func (m *mockVehicleRepository) Create(
 	ctx context.Context,
-	vehicle *Vehicle,
+	vehicle *models.Vehicle,
 ) error {
 	m.createCalls++
 	m.created = *vehicle
@@ -35,20 +37,20 @@ func (m *mockVehicleRepository) Create(
 
 func (m *mockVehicleRepository) GetAll(
 	ctx context.Context,
-) ([]Vehicle, error) {
+) ([]models.Vehicle, error) {
 	return m.vehicles, m.getAllErr
 }
 
 func (m *mockVehicleRepository) GetByID(
 	ctx context.Context,
 	id int64,
-) (Vehicle, error) {
+) (models.Vehicle, error) {
 	m.getByIDCalls++
 	return m.vehicle, m.getByIDErr
 }
 
-func validVehicle() Vehicle {
-	return Vehicle{
+func validVehicle() models.Vehicle {
+	return models.Vehicle{
 		VIN:         "XTA219010N0123456",
 		PlateNumber: "А123ВС59",
 		Brand:       "Lada",
@@ -101,65 +103,65 @@ func TestVehicleCreateSuccess(t *testing.T) {
 func TestVehicleCreateInvalidData(t *testing.T) {
 	tests := []struct {
 		name   string
-		change func(*Vehicle)
+		change func(*models.Vehicle)
 	}{
 		{
 			name: "short VIN",
-			change: func(v *Vehicle) {
+			change: func(v *models.Vehicle) {
 				v.VIN = "123"
 			},
 		},
 		{
 			name: "long VIN",
-			change: func(v *Vehicle) {
+			change: func(v *models.Vehicle) {
 				v.VIN = strings.Repeat("A", 18)
 			},
 		},
 		{
 			name: "invalid VIN characters",
-			change: func(v *Vehicle) {
+			change: func(v *models.Vehicle) {
 				v.VIN = strings.Repeat("I", 17)
 			},
 		},
 		{
 			name: "empty VIN",
-			change: func(v *Vehicle) {
+			change: func(v *models.Vehicle) {
 				v.VIN = ""
 			},
 		},
 		{
 			name: "empty plate number",
-			change: func(v *Vehicle) {
+			change: func(v *models.Vehicle) {
 				v.PlateNumber = " "
 			},
 		},
 		{
 			name: "empty brand",
-			change: func(v *Vehicle) {
+			change: func(v *models.Vehicle) {
 				v.Brand = ""
 			},
 		},
 		{
 			name: "empty model",
-			change: func(v *Vehicle) {
+			change: func(v *models.Vehicle) {
 				v.Model = ""
 			},
 		},
 		{
 			name: "long plate number",
-			change: func(v *Vehicle) {
+			change: func(v *models.Vehicle) {
 				v.PlateNumber = strings.Repeat("А", 16)
 			},
 		},
 		{
 			name: "long brand",
-			change: func(v *Vehicle) {
+			change: func(v *models.Vehicle) {
 				v.Brand = strings.Repeat("А", 51)
 			},
 		},
 		{
 			name: "long model",
-			change: func(v *Vehicle) {
+			change: func(v *models.Vehicle) {
 				v.Model = strings.Repeat("А", 51)
 			},
 		},
@@ -178,7 +180,7 @@ func TestVehicleCreateInvalidData(t *testing.T) {
 				&vehicle,
 			)
 
-			if !errors.Is(err, ErrInvalidVehicle) {
+			if !errors.Is(err, models.ErrInvalidVehicle) {
 				t.Errorf("expected ErrInvalidVehicle, got %v", err)
 			}
 
@@ -191,7 +193,7 @@ func TestVehicleCreateInvalidData(t *testing.T) {
 
 func TestVehicleCreateDuplicateVIN(t *testing.T) {
 	repo := &mockVehicleRepository{
-		createErr: ErrDuplicateVIN,
+		createErr: models.ErrDuplicateVIN,
 	}
 
 	service := NewVehicleService(repo)
@@ -202,7 +204,7 @@ func TestVehicleCreateDuplicateVIN(t *testing.T) {
 		&vehicle,
 	)
 
-	if !errors.Is(err, ErrDuplicateVIN) {
+	if !errors.Is(err, models.ErrDuplicateVIN) {
 		t.Errorf("expected ErrDuplicateVIN, got %v", err)
 	}
 }
@@ -232,7 +234,7 @@ func TestVehicleGetAll(t *testing.T) {
 	vehicle.ID = 1
 
 	repo := &mockVehicleRepository{
-		vehicles: []Vehicle{vehicle},
+		vehicles: []models.Vehicle{vehicle},
 	}
 
 	service := NewVehicleService(repo)
@@ -306,7 +308,7 @@ func TestVehicleGetByIDInvalid(t *testing.T) {
 			id,
 		)
 
-		if !errors.Is(err, ErrInvalidID) {
+		if !errors.Is(err, models.ErrInvalidID) {
 			t.Errorf("expected ErrInvalidID, got %v", err)
 		}
 	}
@@ -318,7 +320,7 @@ func TestVehicleGetByIDInvalid(t *testing.T) {
 
 func TestVehicleGetByIDNotFound(t *testing.T) {
 	repo := &mockVehicleRepository{
-		getByIDErr: ErrVehicleNotFound,
+		getByIDErr: models.ErrVehicleNotFound,
 	}
 
 	service := NewVehicleService(repo)
@@ -328,7 +330,7 @@ func TestVehicleGetByIDNotFound(t *testing.T) {
 		999999,
 	)
 
-	if !errors.Is(err, ErrVehicleNotFound) {
+	if !errors.Is(err, models.ErrVehicleNotFound) {
 		t.Errorf("expected ErrVehicleNotFound, got %v", err)
 	}
 }

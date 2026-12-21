@@ -1,16 +1,12 @@
-package conclusion
+package storage
 
 import (
 	"context"
 	"database/sql"
 	"errors"
-)
 
-type ConclusionRepository interface {
-	Create(ctx context.Context, item Conclusion) (Conclusion, error)
-	GetAll(ctx context.Context) ([]Conclusion, error)
-	GetByInspectionID(ctx context.Context, id int64) (Conclusion, error)
-}
+	"auto_PP/conclusion-service/internal/models"
+)
 
 type PostgresConclusionRepository struct {
 	db *sql.DB
@@ -22,8 +18,8 @@ func NewConclusionRepository(db *sql.DB) *PostgresConclusionRepository {
 
 func (r *PostgresConclusionRepository) Create(
 	ctx context.Context,
-	item Conclusion,
-) (Conclusion, error) {
+	item models.Conclusion,
+) (models.Conclusion, error) {
 	query := `
 		INSERT INTO conclusions (inspection_id, passed, comment)
 		VALUES ($1, $2, $3)
@@ -48,7 +44,7 @@ func (r *PostgresConclusionRepository) Create(
 
 func (r *PostgresConclusionRepository) GetAll(
 	ctx context.Context,
-) ([]Conclusion, error) {
+) ([]models.Conclusion, error) {
 	query := `
 		SELECT id, inspection_id, passed, comment, created_at
 		FROM conclusions
@@ -61,10 +57,10 @@ func (r *PostgresConclusionRepository) GetAll(
 	}
 	defer rows.Close()
 
-	items := make([]Conclusion, 0)
+	items := make([]models.Conclusion, 0)
 
 	for rows.Next() {
-		var item Conclusion
+		var item models.Conclusion
 
 		err := rows.Scan(
 			&item.ID,
@@ -91,8 +87,8 @@ func (r *PostgresConclusionRepository) GetAll(
 func (r *PostgresConclusionRepository) GetByInspectionID(
 	ctx context.Context,
 	id int64,
-) (Conclusion, error) {
-	var item Conclusion
+) (models.Conclusion, error) {
+	var item models.Conclusion
 
 	query := `
 		SELECT id, inspection_id, passed, comment, created_at
@@ -109,7 +105,7 @@ func (r *PostgresConclusionRepository) GetByInspectionID(
 	)
 
 	if errors.Is(err, sql.ErrNoRows) {
-		return Conclusion{}, ErrConclusionNotFound
+		return models.Conclusion{}, models.ErrConclusionNotFound
 	}
 
 	return item, err

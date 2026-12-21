@@ -1,18 +1,14 @@
-package inspection
+package storage
 
 import (
 	"context"
 	"database/sql"
 	"errors"
 
+	"auto_PP/inspection-service/internal/models"
+
 	"github.com/jackc/pgx/v5/pgconn"
 )
-
-type VehicleRepository interface {
-	Create(ctx context.Context, vehicle *Vehicle) error
-	GetAll(ctx context.Context) ([]Vehicle, error)
-	GetByID(ctx context.Context, id int64) (Vehicle, error)
-}
 
 type PostgresVehicleRepository struct {
 	db *sql.DB
@@ -24,7 +20,7 @@ func NewVehicleRepository(db *sql.DB) *PostgresVehicleRepository {
 
 func (r *PostgresVehicleRepository) Create(
 	ctx context.Context,
-	vehicle *Vehicle,
+	vehicle *models.Vehicle,
 ) error {
 	query := `
 		INSERT INTO vehicles (vin, plate_number, brand, model)
@@ -44,7 +40,7 @@ func (r *PostgresVehicleRepository) Create(
 	var pgErr *pgconn.PgError
 
 	if errors.As(err, &pgErr) && pgErr.Code == "23505" {
-		return ErrDuplicateVIN
+		return models.ErrDuplicateVIN
 	}
 
 	return err
@@ -52,7 +48,7 @@ func (r *PostgresVehicleRepository) Create(
 
 func (r *PostgresVehicleRepository) GetAll(
 	ctx context.Context,
-) ([]Vehicle, error) {
+) ([]models.Vehicle, error) {
 	query := `
 		SELECT id, vin, plate_number, brand, model
 		FROM vehicles
@@ -65,10 +61,10 @@ func (r *PostgresVehicleRepository) GetAll(
 	}
 	defer rows.Close()
 
-	vehicles := make([]Vehicle, 0)
+	vehicles := make([]models.Vehicle, 0)
 
 	for rows.Next() {
-		var vehicle Vehicle
+		var vehicle models.Vehicle
 
 		err := rows.Scan(
 			&vehicle.ID,
@@ -95,8 +91,8 @@ func (r *PostgresVehicleRepository) GetAll(
 func (r *PostgresVehicleRepository) GetByID(
 	ctx context.Context,
 	id int64,
-) (Vehicle, error) {
-	var vehicle Vehicle
+) (models.Vehicle, error) {
+	var vehicle models.Vehicle
 
 	query := `
 		SELECT id, vin, plate_number, brand, model
@@ -113,7 +109,7 @@ func (r *PostgresVehicleRepository) GetByID(
 	)
 
 	if errors.Is(err, sql.ErrNoRows) {
-		return Vehicle{}, ErrVehicleNotFound
+		return models.Vehicle{}, models.ErrVehicleNotFound
 	}
 
 	return vehicle, err

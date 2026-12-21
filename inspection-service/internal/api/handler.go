@@ -1,19 +1,28 @@
-package inspection
+package api
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"io"
 	"log"
 	"net/http"
 	"strconv"
+
+	"auto_PP/inspection-service/internal/models"
 )
 
-type VehicleHandler struct {
-	service *VehicleService
+type vehicleService interface {
+	Create(ctx context.Context, vehicle *models.Vehicle) error
+	GetAll(ctx context.Context) ([]models.Vehicle, error)
+	GetByID(ctx context.Context, id int64) (models.Vehicle, error)
 }
 
-func NewVehicleHandler(service *VehicleService) *VehicleHandler {
+type VehicleHandler struct {
+	service vehicleService
+}
+
+func NewVehicleHandler(service vehicleService) *VehicleHandler {
 	return &VehicleHandler{service: service}
 }
 
@@ -27,7 +36,7 @@ func (h *VehicleHandler) Create(
 	w http.ResponseWriter,
 	r *http.Request,
 ) {
-	var vehicle Vehicle
+	var vehicle models.Vehicle
 
 	r.Body = http.MaxBytesReader(w, r.Body, 4096)
 
@@ -47,10 +56,10 @@ func (h *VehicleHandler) Create(
 	err := h.service.Create(r.Context(), &vehicle)
 
 	switch {
-	case errors.Is(err, ErrInvalidVehicle):
+	case errors.Is(err, models.ErrInvalidVehicle):
 		writeError(w, http.StatusBadRequest, err.Error())
 
-	case errors.Is(err, ErrDuplicateVIN):
+	case errors.Is(err, models.ErrDuplicateVIN):
 		writeError(w, http.StatusConflict, err.Error())
 
 	case err != nil:
@@ -91,10 +100,10 @@ func (h *VehicleHandler) GetByID(
 	vehicle, err := h.service.GetByID(r.Context(), id)
 
 	switch {
-	case errors.Is(err, ErrInvalidID):
+	case errors.Is(err, models.ErrInvalidID):
 		writeError(w, http.StatusBadRequest, err.Error())
 
-	case errors.Is(err, ErrVehicleNotFound):
+	case errors.Is(err, models.ErrVehicleNotFound):
 		writeError(w, http.StatusNotFound, err.Error())
 
 	case err != nil:

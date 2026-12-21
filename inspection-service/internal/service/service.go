@@ -1,18 +1,12 @@
-package inspection
+package service
 
 import (
 	"context"
-	"errors"
 	"regexp"
 	"strings"
 	"unicode/utf8"
-)
 
-var (
-	ErrInvalidVehicle  = errors.New("invalid vehicle data")
-	ErrDuplicateVIN    = errors.New("vehicle with this VIN already exists")
-	ErrVehicleNotFound = errors.New("vehicle not found")
-	ErrInvalidID       = errors.New("invalid vehicle id")
+	"auto_PP/inspection-service/internal/models"
 )
 
 var vinPattern = regexp.MustCompile(`^[A-HJ-NPR-Z0-9]{17}$`)
@@ -27,7 +21,7 @@ func NewVehicleService(repo VehicleRepository) *VehicleService {
 
 func (s *VehicleService) Create(
 	ctx context.Context,
-	vehicle *Vehicle,
+	vehicle *models.Vehicle,
 ) error {
 	vehicle.VIN = strings.ToUpper(strings.TrimSpace(vehicle.VIN))
 	vehicle.PlateNumber = strings.TrimSpace(vehicle.PlateNumber)
@@ -35,19 +29,19 @@ func (s *VehicleService) Create(
 	vehicle.Model = strings.TrimSpace(vehicle.Model)
 
 	if !vinPattern.MatchString(vehicle.VIN) {
-		return ErrInvalidVehicle
+		return models.ErrInvalidVehicle
 	}
 
 	if vehicle.PlateNumber == "" ||
 		vehicle.Brand == "" ||
 		vehicle.Model == "" {
-		return ErrInvalidVehicle
+		return models.ErrInvalidVehicle
 	}
 
 	if utf8.RuneCountInString(vehicle.PlateNumber) > 15 ||
 		utf8.RuneCountInString(vehicle.Brand) > 50 ||
 		utf8.RuneCountInString(vehicle.Model) > 50 {
-		return ErrInvalidVehicle
+		return models.ErrInvalidVehicle
 	}
 
 	vehicle.ID = 0
@@ -57,16 +51,16 @@ func (s *VehicleService) Create(
 
 func (s *VehicleService) GetAll(
 	ctx context.Context,
-) ([]Vehicle, error) {
+) ([]models.Vehicle, error) {
 	return s.repo.GetAll(ctx)
 }
 
 func (s *VehicleService) GetByID(
 	ctx context.Context,
 	id int64,
-) (Vehicle, error) {
+) (models.Vehicle, error) {
 	if id <= 0 {
-		return Vehicle{}, ErrInvalidID
+		return models.Vehicle{}, models.ErrInvalidID
 	}
 
 	return s.repo.GetByID(ctx, id)

@@ -1,9 +1,10 @@
-package conclusion
+package clients
 
 import (
 	"context"
 	"time"
 
+	"auto_PP/conclusion-service/internal/models"
 	"auto_PP/conclusion-service/internal/pb/inspectionpb"
 
 	"google.golang.org/grpc"
@@ -24,7 +25,7 @@ func NewGRPCInspectionClient(conn *grpc.ClientConn) *GRPCInspectionClient {
 func (c *GRPCInspectionClient) GetInspection(
 	ctx context.Context,
 	id int64,
-) (InspectionResult, error) {
+) (models.InspectionResult, error) {
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
 
@@ -38,23 +39,23 @@ func (c *GRPCInspectionClient) GetInspection(
 	if err != nil {
 		switch status.Code(err) {
 		case codes.NotFound:
-			return InspectionResult{}, ErrInspectionNotFound
+			return models.InspectionResult{}, models.ErrInspectionNotFound
 
 		case codes.InvalidArgument:
-			return InspectionResult{}, ErrInvalidInspectionID
+			return models.InspectionResult{}, models.ErrInvalidInspectionID
 
 		case codes.Unavailable:
-			return InspectionResult{}, ErrInspectionUnavailable
+			return models.InspectionResult{}, models.ErrInspectionUnavailable
 
 		case codes.DeadlineExceeded:
-			return InspectionResult{}, ErrInspectionTimeout
+			return models.InspectionResult{}, models.ErrInspectionTimeout
 
 		default:
-			return InspectionResult{}, err
+			return models.InspectionResult{}, err
 		}
 	}
 
-	result := InspectionResult{
+	result := models.InspectionResult{
 		InspectionID: response.InspectionId,
 		Status:       response.Status,
 		BrakesOK:     response.BrakesOk,

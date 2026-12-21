@@ -1,24 +1,14 @@
-package conclusion
+package service
 
 import (
 	"context"
-	"errors"
 	"strings"
-)
 
-var (
-	ErrInvalidInspectionID    = errors.New("invalid inspection id")
-	ErrInspectionNotCompleted = errors.New("inspection is not completed")
-	ErrIncompleteChecks       = errors.New("inspection checks are incomplete")
-	ErrConclusionNotFound     = errors.New("conclusion not found")
-
-	ErrInspectionNotFound    = errors.New("inspection not found")
-	ErrInspectionUnavailable = errors.New("inspection service unavailable")
-	ErrInspectionTimeout     = errors.New("inspection service timeout")
+	"auto_PP/conclusion-service/internal/models"
 )
 
 type InspectionClient interface {
-	GetInspection(ctx context.Context, id int64) (InspectionResult, error)
+	GetInspection(ctx context.Context, id int64) (models.InspectionResult, error)
 }
 
 type ConclusionService struct {
@@ -39,14 +29,14 @@ func NewConclusionService(
 func (s *ConclusionService) GenerateByID(
 	ctx context.Context,
 	id int64,
-) (Conclusion, error) {
+) (models.Conclusion, error) {
 	if id <= 0 {
-		return Conclusion{}, ErrInvalidInspectionID
+		return models.Conclusion{}, models.ErrInvalidInspectionID
 	}
 
 	result, err := s.client.GetInspection(ctx, id)
 	if err != nil {
-		return Conclusion{}, err
+		return models.Conclusion{}, err
 	}
 
 	return s.Generate(ctx, result)
@@ -54,11 +44,11 @@ func (s *ConclusionService) GenerateByID(
 
 func (s *ConclusionService) Generate(
 	ctx context.Context,
-	result InspectionResult,
-) (Conclusion, error) {
+	result models.InspectionResult,
+) (models.Conclusion, error) {
 	item, err := buildConclusion(result)
 	if err != nil {
-		return Conclusion{}, err
+		return models.Conclusion{}, err
 	}
 
 	return s.repo.Create(ctx, item)
@@ -66,28 +56,28 @@ func (s *ConclusionService) Generate(
 
 func (s *ConclusionService) GetAll(
 	ctx context.Context,
-) ([]Conclusion, error) {
+) ([]models.Conclusion, error) {
 	return s.repo.GetAll(ctx)
 }
 
 func (s *ConclusionService) GetByInspectionID(
 	ctx context.Context,
 	id int64,
-) (Conclusion, error) {
+) (models.Conclusion, error) {
 	if id <= 0 {
-		return Conclusion{}, ErrInvalidInspectionID
+		return models.Conclusion{}, models.ErrInvalidInspectionID
 	}
 
 	return s.repo.GetByInspectionID(ctx, id)
 }
 
-func buildConclusion(result InspectionResult) (Conclusion, error) {
+func buildConclusion(result models.InspectionResult) (models.Conclusion, error) {
 	if result.InspectionID <= 0 {
-		return Conclusion{}, ErrInvalidInspectionID
+		return models.Conclusion{}, models.ErrInvalidInspectionID
 	}
 
 	if result.Status != "completed" {
-		return Conclusion{}, ErrInspectionNotCompleted
+		return models.Conclusion{}, models.ErrInspectionNotCompleted
 	}
 
 	checks := []struct {
@@ -105,7 +95,7 @@ func buildConclusion(result InspectionResult) (Conclusion, error) {
 
 	for _, check := range checks {
 		if check.ok == nil {
-			return Conclusion{}, ErrIncompleteChecks
+			return models.Conclusion{}, models.ErrIncompleteChecks
 		}
 
 		if !*check.ok {
@@ -113,7 +103,7 @@ func buildConclusion(result InspectionResult) (Conclusion, error) {
 		}
 	}
 
-	item := Conclusion{
+	item := models.Conclusion{
 		InspectionID: result.InspectionID,
 		Passed:       len(failed) == 0,
 	}

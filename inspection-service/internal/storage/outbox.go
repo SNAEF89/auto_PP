@@ -1,11 +1,6 @@
-package inspection
+package storage
 
 import "context"
-
-type OutboxRepository interface {
-	NextPending(ctx context.Context) (int64, error)
-	MarkPublished(ctx context.Context, id int64) error
-}
 
 func (r *PostgresInspectionRepository) NextPending(
 	ctx context.Context,

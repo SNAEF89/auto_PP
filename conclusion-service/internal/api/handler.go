@@ -1,19 +1,28 @@
-package conclusion
+package api
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"io"
 	"log"
 	"net/http"
 	"strconv"
+
+	"auto_PP/conclusion-service/internal/models"
 )
 
-type ConclusionHandler struct {
-	service *ConclusionService
+type conclusionService interface {
+	GenerateByID(ctx context.Context, id int64) (models.Conclusion, error)
+	GetAll(ctx context.Context) ([]models.Conclusion, error)
+	GetByInspectionID(ctx context.Context, id int64) (models.Conclusion, error)
 }
 
-func NewConclusionHandler(service *ConclusionService) *ConclusionHandler {
+type ConclusionHandler struct {
+	service conclusionService
+}
+
+func NewConclusionHandler(service conclusionService) *ConclusionHandler {
 	return &ConclusionHandler{service: service}
 }
 
@@ -84,19 +93,19 @@ func writeResult(w http.ResponseWriter, data any, err error) {
 	case err == nil:
 		writeJSON(w, http.StatusOK, data)
 
-	case errors.Is(err, ErrInvalidInspectionID),
-		errors.Is(err, ErrInspectionNotCompleted),
-		errors.Is(err, ErrIncompleteChecks):
+	case errors.Is(err, models.ErrInvalidInspectionID),
+		errors.Is(err, models.ErrInspectionNotCompleted),
+		errors.Is(err, models.ErrIncompleteChecks):
 		writeError(w, http.StatusBadRequest, err.Error())
 
-	case errors.Is(err, ErrConclusionNotFound),
-		errors.Is(err, ErrInspectionNotFound):
+	case errors.Is(err, models.ErrConclusionNotFound),
+		errors.Is(err, models.ErrInspectionNotFound):
 		writeError(w, http.StatusNotFound, err.Error())
 
-	case errors.Is(err, ErrInspectionUnavailable):
+	case errors.Is(err, models.ErrInspectionUnavailable):
 		writeError(w, http.StatusServiceUnavailable, err.Error())
 
-	case errors.Is(err, ErrInspectionTimeout):
+	case errors.Is(err, models.ErrInspectionTimeout):
 		writeError(w, http.StatusGatewayTimeout, err.Error())
 
 	default:

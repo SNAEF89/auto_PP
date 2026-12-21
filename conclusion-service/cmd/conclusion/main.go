@@ -9,7 +9,11 @@ import (
 
 	"auto_PP/conclusion-service/config"
 	"auto_PP/conclusion-service/docs"
-	"auto_PP/conclusion-service/internal/conclusion"
+	"auto_PP/conclusion-service/internal/api"
+	"auto_PP/conclusion-service/internal/clients"
+	"auto_PP/conclusion-service/internal/consumer"
+	"auto_PP/conclusion-service/internal/service"
+	"auto_PP/conclusion-service/internal/storage"
 
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
@@ -42,22 +46,22 @@ func main() {
 
 	log.Println("gRPC client configured: " + grpcAddress)
 
-	client := conclusion.NewGRPCInspectionClient(conn)
+	client := clients.NewGRPCInspectionClient(conn)
 
 	// Репозиторий и сервис заключений
-	repo := conclusion.NewConclusionRepository(db)
-	service := conclusion.NewConclusionService(repo, client)
-	handler := conclusion.NewConclusionHandler(service)
+	repo := storage.NewConclusionRepository(db)
+	conclusionService := service.NewConclusionService(repo, client)
+	handler := api.NewConclusionHandler(conclusionService)
 
 	// Kafka Consumer
 	kafkaSettings := config.LoadKafkaSettings()
 
-	go conclusion.RunKafkaConsumer(
+	go consumer.RunKafkaConsumer(
 		context.Background(),
 		kafkaSettings.Broker,
 		kafkaSettings.Topic,
 		kafkaSettings.GroupID,
-		service,
+		conclusionService,
 	)
 
 	// HTTP-сервер

@@ -1,20 +1,14 @@
-package inspection
+package storage
 
 import (
 	"context"
 	"database/sql"
 	"errors"
 
+	"auto_PP/inspection-service/internal/models"
+
 	"github.com/jackc/pgx/v5/pgconn"
 )
-
-type InspectionRepository interface {
-	Create(ctx context.Context, vehicleID int64) (Inspection, error)
-	GetAll(ctx context.Context) ([]Inspection, error)
-	GetByID(ctx context.Context, id int64) (Inspection, error)
-	UpdateChecks(ctx context.Context, id int64, checks InspectionChecks) (Inspection, error)
-	Complete(ctx context.Context, id int64) (Inspection, error)
-}
 
 type PostgresInspectionRepository struct {
 	db *sql.DB
@@ -33,8 +27,8 @@ type inspectionScanner interface {
 	Scan(dest ...any) error
 }
 
-func scanInspection(row inspectionScanner) (Inspection, error) {
-	var item Inspection
+func scanInspection(row inspectionScanner) (models.Inspection, error) {
+	var item models.Inspection
 
 	err := row.Scan(
 		&item.ID,
@@ -55,7 +49,7 @@ func scanInspection(row inspectionScanner) (Inspection, error) {
 func (r *PostgresInspectionRepository) Create(
 	ctx context.Context,
 	vehicleID int64,
-) (Inspection, error) {
+) (models.Inspection, error) {
 	query := `
 		INSERT INTO inspections (vehicle_id)
 		VALUES ($1)
@@ -67,7 +61,7 @@ func (r *PostgresInspectionRepository) Create(
 
 	var pgErr *pgconn.PgError
 	if errors.As(err, &pgErr) && pgErr.Code == "23503" {
-		return Inspection{}, ErrVehicleNotFound
+		return models.Inspection{}, models.ErrVehicleNotFound
 	}
 
 	return item, err
@@ -75,7 +69,7 @@ func (r *PostgresInspectionRepository) Create(
 
 func (r *PostgresInspectionRepository) GetAll(
 	ctx context.Context,
-) ([]Inspection, error) {
+) ([]models.Inspection, error) {
 	query := `
 		SELECT ` + inspectionFields + `
 		FROM inspections
@@ -88,7 +82,7 @@ func (r *PostgresInspectionRepository) GetAll(
 	}
 	defer rows.Close()
 
-	items := make([]Inspection, 0)
+	items := make([]models.Inspection, 0)
 
 	for rows.Next() {
 		item, err := scanInspection(rows)
@@ -109,7 +103,7 @@ func (r *PostgresInspectionRepository) GetAll(
 func (r *PostgresInspectionRepository) GetByID(
 	ctx context.Context,
 	id int64,
-) (Inspection, error) {
+) (models.Inspection, error) {
 	query := `
 		SELECT ` + inspectionFields + `
 		FROM inspections
@@ -121,7 +115,7 @@ func (r *PostgresInspectionRepository) GetByID(
 	)
 
 	if errors.Is(err, sql.ErrNoRows) {
-		return Inspection{}, ErrInspectionNotFound
+		return models.Inspection{}, models.ErrInspectionNotFound
 	}
 
 	return item, err
@@ -130,8 +124,8 @@ func (r *PostgresInspectionRepository) GetByID(
 func (r *PostgresInspectionRepository) UpdateChecks(
 	ctx context.Context,
 	id int64,
-	checks InspectionChecks,
-) (Inspection, error) {
+	checks models.InspectionChecks,
+) (models.Inspection, error) {
 	query := `
 		UPDATE inspections
 		SET brakes_ok = $1,
@@ -156,7 +150,7 @@ func (r *PostgresInspectionRepository) UpdateChecks(
 	)
 
 	if errors.Is(err, sql.ErrNoRows) {
-		return Inspection{}, ErrInspectionConflict
+		return models.Inspection{}, models.ErrInspectionConflict
 	}
 
 	return item, err
@@ -165,10 +159,10 @@ func (r *PostgresInspectionRepository) UpdateChecks(
 func (r *PostgresInspectionRepository) Complete(
 	ctx context.Context,
 	id int64,
-) (Inspection, error) {
+) (models.Inspection, error) {
 	tx, err := r.db.BeginTx(ctx, nil)
 	if err != nil {
-		return Inspection{}, err
+		return models.Inspection{}, err
 	}
 	defer tx.Rollback()
 
@@ -190,11 +184,11 @@ func (r *PostgresInspectionRepository) Complete(
 	)
 
 	if errors.Is(err, sql.ErrNoRows) {
-		return Inspection{}, ErrInspectionConflict
+		return models.Inspection{}, models.ErrInspectionConflict
 	}
 
 	if err != nil {
-		return Inspection{}, err
+		return models.Inspection{}, err
 	}
 
 	_, err = tx.ExecContext(
@@ -205,11 +199,11 @@ func (r *PostgresInspectionRepository) Complete(
 	)
 
 	if err != nil {
-		return Inspection{}, err
+		return models.Inspection{}, err
 	}
 
 	if err := tx.Commit(); err != nil {
-		return Inspection{}, err
+		return models.Inspection{}, err
 	}
 
 	return item, nil

@@ -1,17 +1,19 @@
-package conclusion
+package service
 
 import (
 	"errors"
 	"strings"
 	"testing"
+
+	"auto_PP/conclusion-service/internal/models"
 )
 
 func boolPtr(value bool) *bool {
 	return &value
 }
 
-func validResult() InspectionResult {
-	return InspectionResult{
+func validResult() models.InspectionResult {
+	return models.InspectionResult{
 		InspectionID: 1,
 		Status:       "completed",
 		BrakesOK:     boolPtr(true),
@@ -93,7 +95,7 @@ func TestBuildConclusionInvalidID(t *testing.T) {
 
 	_, err := buildConclusion(result)
 
-	if !errors.Is(err, ErrInvalidInspectionID) {
+	if !errors.Is(err, models.ErrInvalidInspectionID) {
 		t.Errorf("unexpected error: %v", err)
 	}
 }
@@ -104,7 +106,7 @@ func TestBuildConclusionDraft(t *testing.T) {
 
 	_, err := buildConclusion(result)
 
-	if !errors.Is(err, ErrInspectionNotCompleted) {
+	if !errors.Is(err, models.ErrInspectionNotCompleted) {
 		t.Errorf("unexpected error: %v", err)
 	}
 }
@@ -115,7 +117,7 @@ func TestBuildConclusionIncomplete(t *testing.T) {
 
 	_, err := buildConclusion(result)
 
-	if !errors.Is(err, ErrIncompleteChecks) {
+	if !errors.Is(err, models.ErrIncompleteChecks) {
 		t.Errorf("unexpected error: %v", err)
 	}
 }

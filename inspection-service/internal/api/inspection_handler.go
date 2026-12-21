@@ -1,19 +1,30 @@
-package inspection
+package api
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"io"
 	"log"
 	"net/http"
 	"strconv"
+
+	"auto_PP/inspection-service/internal/models"
 )
 
-type InspectionHandler struct {
-	service *InspectionService
+type inspectionService interface {
+	Create(ctx context.Context, vehicleID int64) (models.Inspection, error)
+	GetAll(ctx context.Context) ([]models.Inspection, error)
+	GetByID(ctx context.Context, id int64) (models.Inspection, error)
+	UpdateChecks(ctx context.Context, id int64, checks models.InspectionChecks) (models.Inspection, error)
+	Complete(ctx context.Context, id int64) (models.Inspection, error)
 }
 
-func NewInspectionHandler(service *InspectionService) *InspectionHandler {
+type InspectionHandler struct {
+	service inspectionService
+}
+
+func NewInspectionHandler(service inspectionService) *InspectionHandler {
 	return &InspectionHandler{service: service}
 }
 
@@ -77,7 +88,7 @@ func (h *InspectionHandler) UpdateChecks(
 		return
 	}
 
-	var checks InspectionChecks
+	var checks models.InspectionChecks
 
 	if err := decodeInspectionBody(w, r, &checks); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid JSON")
@@ -135,17 +146,17 @@ func writeInspectionResult(
 	case err == nil:
 		writeJSON(w, status, data)
 
-	case errors.Is(err, ErrInvalidID),
-		errors.Is(err, ErrInvalidInspectionID),
-		errors.Is(err, ErrInspectionIncomplete):
+	case errors.Is(err, models.ErrInvalidID),
+		errors.Is(err, models.ErrInvalidInspectionID),
+		errors.Is(err, models.ErrInspectionIncomplete):
 		writeError(w, http.StatusBadRequest, err.Error())
 
-	case errors.Is(err, ErrInspectionNotFound),
-		errors.Is(err, ErrVehicleNotFound):
+	case errors.Is(err, models.ErrInspectionNotFound),
+		errors.Is(err, models.ErrVehicleNotFound):
 		writeError(w, http.StatusNotFound, err.Error())
 
-	case errors.Is(err, ErrInspectionCompleted),
-		errors.Is(err, ErrInspectionConflict):
+	case errors.Is(err, models.ErrInspectionCompleted),
+		errors.Is(err, models.ErrInspectionConflict):
 		writeError(w, http.StatusConflict, err.Error())
 
 	default:
