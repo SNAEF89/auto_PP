@@ -17,13 +17,18 @@ type VehicleCache interface {
 	Set(ctx context.Context, vehicle models.Vehicle) error
 }
 
+type redisCommands interface {
+	Get(context.Context, string) *redis.StringCmd
+	Set(context.Context, string, interface{}, time.Duration) *redis.StatusCmd
+}
+
 type RedisVehicleCache struct {
-	client *redis.Client
+	client redisCommands
 	ttl    time.Duration
 }
 
 func NewRedisVehicleCache(
-	client *redis.Client,
+	client redisCommands,
 	ttl time.Duration,
 ) *RedisVehicleCache {
 	return &RedisVehicleCache{

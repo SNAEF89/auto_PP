@@ -12,17 +12,33 @@ $fullProfiles = @()
 $handwrittenProfiles = @()
 
 function Write-CoverageTotal([string]$Label, [string[]]$Profiles) {
-    [long]$Total = 0
-    [long]$Covered = 0
+    # go test -coverpkg may emit the same source block more than once.
+    # A statement is covered if at least one test execution reached its block.
+    $blocks = @{}
     foreach ($profile in $Profiles) {
         foreach ($line in (Get-Content -LiteralPath $profile)) {
-            if ($line -match '\s+(\d+)\s+(\d+)\s*$') {
-                $statements = [long]$Matches[1]
-                $count = [long]$Matches[2]
-                $Total += $statements
-                if ($count -gt 0) { $Covered += $statements }
+            if ($line -match '^(?<block>.+:\d+\.\d+,\d+\.\d+)\s+(?<statements>\d+)\s+(?<count>\d+)\s*$') {
+                $key = $Matches["block"]
+                $statements = [long]$Matches["statements"]
+                $covered = [long]$Matches["count"] -gt 0
+                if ($blocks.ContainsKey($key)) {
+                    if ($blocks[$key].Statements -ne $statements) {
+                        throw "Inconsistent coverage block: $key"
+                    }
+                    $blocks[$key].Covered = $blocks[$key].Covered -or $covered
+                } else {
+                    $blocks[$key] = @{ Statements = $statements; Covered = $covered }
+                }
+            } elseif ($line -notmatch '^mode: (set|count|atomic)$' -and $line.Trim() -ne "") {
+                throw "Invalid coverage profile line: $line"
             }
         }
+    }
+    [long]$Total = 0
+    [long]$Covered = 0
+    foreach ($block in $blocks.Values) {
+        $Total += $block.Statements
+        if ($block.Covered) { $Covered += $block.Statements }
     }
     if ($Total -eq 0) { throw "No statements in $Label profiles" }
     Write-Host ("{0}: {1:N1}% ({2}/{3} statements)" -f $Label, (100.0 * $Covered / $Total), $Covered, $Total)
@@ -47,9 +63,15 @@ try {
         $fullProfiles += $full
         $handwrittenProfiles += $handwritten
 
-        if ($Detailed) {
-            & go -C $module tool cover "-func=$handwritten"
+        foreach ($profile in @($full, $handwritten)) {
+            $result = & go -C $module tool cover "-func=$profile"
             if ($LASTEXITCODE -ne 0) { throw "Coverage tool failed for $service-service" }
+            Write-Host "Go tool cover: $(Split-Path -Leaf $profile)"
+            if ($Detailed -and $profile -eq $handwritten) {
+                $result | Write-Host
+            } else {
+                $result | Select-String '^total:' | Write-Host
+            }
         }
         $html = Join-Path $ReportDir "$service-handwritten.html"
         & go -C $module tool cover "-html=$handwritten" "-o=$html"

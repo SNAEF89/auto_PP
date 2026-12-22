@@ -19,8 +19,13 @@ type OutboxRepository interface {
 	MarkPublished(ctx context.Context, id int64) error
 }
 
+type kafkaWriter interface {
+	ProduceSync(context.Context, ...*kgo.Record) kgo.ProduceResults
+	Close()
+}
+
 type KafkaProducer struct {
-	client *kgo.Client
+	client kafkaWriter
 	repo   OutboxRepository
 	topic  string
 }

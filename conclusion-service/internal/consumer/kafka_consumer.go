@@ -68,7 +68,16 @@ func consumeMessages(
 	}
 
 	defer client.CloseAllowingRebalance()
+	return consumeRecords(ctx, client, service)
+}
 
+type recordConsumer interface {
+	PollRecords(context.Context, int) kgo.Fetches
+	CommitRecords(context.Context, ...*kgo.Record) error
+	AllowRebalance()
+}
+
+func consumeRecords(ctx context.Context, client recordConsumer, service ConclusionGenerator) error {
 	for {
 		fetches := client.PollRecords(ctx, 1)
 

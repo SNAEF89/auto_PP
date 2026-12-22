@@ -13,6 +13,10 @@ import (
 )
 
 func OpenDB(database string) (*sql.DB, error) {
+	return openDB(database, sql.Open)
+}
+
+func openDB(database string, open func(string, string) (*sql.DB, error)) (*sql.DB, error) {
 	host := os.Getenv("POSTGRES_HOST")
 	port := os.Getenv("POSTGRES_PORT")
 	user := os.Getenv("POSTGRES_USER")
@@ -38,7 +42,7 @@ func OpenDB(database string) (*sql.DB, error) {
 		RawQuery: "sslmode=disable",
 	}
 
-	db, err := sql.Open("pgx", dsn.String())
+	db, err := open("pgx", dsn.String())
 	if err != nil {
 		return nil, err
 	}
