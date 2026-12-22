@@ -1,9 +1,21 @@
 param(
     [string]$ReportDir = (Join-Path $env:TEMP "auto_PP_coverage"),
-    [switch]$Detailed
+    [switch]$Detailed,
+    [switch]$UnitOnly
 )
 
 $ErrorActionPreference = "Stop"
+if ($UnitOnly -and -not $PSBoundParameters.ContainsKey("ReportDir")) {
+    $ReportDir = Join-Path $env:TEMP "auto_PP_coverage_unit"
+}
+$testFilters = @()
+if ($UnitOnly) {
+    # Exclude component tests which start real HTTP/gRPC listeners.
+    $testFilters += "-skip=^(TestGatewayHealth|TestApplicationLifecycle)$"
+    Write-Host "Unit-focused coverage (network lifecycle tests excluded)"
+} else {
+    Write-Host "Coverage of all automated Go tests"
+}
 $Root = Split-Path -Parent $PSScriptRoot
 New-Item -ItemType Directory -Force $ReportDir | Out-Null
 $ReportDir = (Resolve-Path -LiteralPath $ReportDir).Path
@@ -51,7 +63,7 @@ try {
         $full = Join-Path $ReportDir "$service-full.out"
         $handwritten = Join-Path $ReportDir "$service-handwritten.out"
         Write-Host "=== $service-service ==="
-        & go -C $module test ./... -count=1 "-coverpkg=./..." "-coverprofile=$full"
+        & go -C $module test ./... -count=1 "-coverpkg=./..." "-coverprofile=$full" @testFilters
         if ($LASTEXITCODE -ne 0) { throw "Tests failed in $service-service" }
 
         Get-Content -LiteralPath $full |

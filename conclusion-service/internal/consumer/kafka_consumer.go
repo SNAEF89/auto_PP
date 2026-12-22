@@ -25,24 +25,26 @@ func RunKafkaConsumer(
 ) {
 	log.Println("Kafka consumer started")
 
-	for ctx.Err() == nil {
-		err := consumeMessages(
-			ctx, broker, topic, groupID, service,
-		)
+	retryConsumer(ctx, 2*time.Second, func(ctx context.Context) error {
+		return consumeMessages(ctx, broker, topic, groupID, service)
+	})
+}
 
+func retryConsumer(ctx context.Context, delay time.Duration, consume func(context.Context) error) {
+	for ctx.Err() == nil {
+		err := consume(ctx)
 		if ctx.Err() != nil {
 			return
 		}
-
 		if err != nil {
 			log.Printf("Kafka consumer error: %v", err)
 		}
-
+		timer := time.NewTimer(delay)
 		select {
 		case <-ctx.Done():
+			timer.Stop()
 			return
-
-		case <-time.After(2 * time.Second):
+		case <-timer.C:
 		}
 	}
 }
