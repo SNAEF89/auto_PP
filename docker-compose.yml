@@ -2,11 +2,11 @@ services:
   postgres:
     image: postgres:16
     environment:
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_USER: ${POSTGRES_USER:-auto_pp}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-auto_pp_local}
       POSTGRES_DB: postgres
     ports:
-      - "127.0.0.1:${POSTGRES_PORT}:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./migrations/001_init.sql:/docker-entrypoint-initdb.d/001_init.sql:ro
@@ -76,8 +76,8 @@ services:
     environment:
       POSTGRES_HOST: postgres
       POSTGRES_PORT: "5432"
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_USER: ${POSTGRES_USER:-auto_pp}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-auto_pp_local}
       KAFKA_BROKER: kafka:19092
       KAFKA_TOPIC: ${KAFKA_TOPIC:-inspection.completed}
       REDIS_ADDRESS: redis:6379
@@ -109,8 +109,8 @@ services:
     environment:
       POSTGRES_HOST: postgres
       POSTGRES_PORT: "5432"
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_USER: ${POSTGRES_USER:-auto_pp}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-auto_pp_local}
       KAFKA_BROKER: kafka:19092
       KAFKA_TOPIC: ${KAFKA_TOPIC:-inspection.completed}
       KAFKA_GROUP_ID: ${KAFKA_GROUP_ID:-conclusion-service}
