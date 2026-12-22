@@ -3,6 +3,7 @@ module auto_PP/inspection-service
 go 1.27.4
 
 require (
+	github.com/DATA-DOG/go-sqlmock v1.5.2
 	github.com/grpc-ecosystem/grpc-gateway/v2 v2.27.5
 	github.com/jackc/pgx/v5 v5.13.0
 	github.com/redis/go-redis/v9 v9.24.1

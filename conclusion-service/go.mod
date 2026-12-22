@@ -3,6 +3,7 @@ module auto_PP/conclusion-service
 go 1.27.4
 
 require (
+	github.com/DATA-DOG/go-sqlmock v1.5.2
 	github.com/grpc-ecosystem/grpc-gateway/v2 v2.27.5
 	github.com/jackc/pgx/v5 v5.13.0
 	github.com/swaggo/http-swagger/v2 v2.0.2
