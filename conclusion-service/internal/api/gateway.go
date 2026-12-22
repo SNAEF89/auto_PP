@@ -13,6 +13,15 @@ import (
 	"google.golang.org/protobuf/encoding/protojson"
 )
 
+// Explicit UTF-8 keeps JSON readable in older HTTP clients (including Windows PowerShell 5.1).
+type utf8JSON struct {
+	*runtime.JSONPb
+}
+
+func (*utf8JSON) ContentType(any) string {
+	return "application/json; charset=utf-8"
+}
+
 func NewGateway(ctx context.Context, address string) (http.Handler, error) {
 	host, port, err := net.SplitHostPort(address)
 	if err != nil {
@@ -22,12 +31,14 @@ func NewGateway(ctx context.Context, address string) (http.Handler, error) {
 		address = net.JoinHostPort("127.0.0.1", port)
 	}
 	mux := runtime.NewServeMux(
-		runtime.WithMarshalerOption(runtime.MIMEWildcard, &runtime.JSONPb{
-			MarshalOptions: protojson.MarshalOptions{
-				UseProtoNames:   true,
-				EmitUnpopulated: true,
+		runtime.WithMarshalerOption(runtime.MIMEWildcard, &utf8JSON{
+			JSONPb: &runtime.JSONPb{
+				MarshalOptions: protojson.MarshalOptions{
+					UseProtoNames:   true,
+					EmitUnpopulated: true,
+				},
+				UnmarshalOptions: protojson.UnmarshalOptions{DiscardUnknown: false},
 			},
-			UnmarshalOptions: protojson.UnmarshalOptions{DiscardUnknown: false},
 		}),
 	)
 	opts := []grpc.DialOption{grpc.WithTransportCredentials(insecure.NewCredentials())}

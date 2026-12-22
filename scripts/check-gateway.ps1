@@ -1,4 +1,4 @@
-$ErrorActionPreference = "Stop"
+﻿$ErrorActionPreference = "Stop"
 $Inspection = "http://localhost:8081"
 $Conclusion = "http://localhost:8082"
 
@@ -74,6 +74,9 @@ while ((Get-Date) -lt $deadline) {
     }
 }
 Assert-Check ($null -ne $result -and [long]$result.inspection_id -eq [long]$id -and $null -ne $result.PSObject.Properties['passed'] -and $result.passed -eq $false) "Kafka + gRPC generated failed conclusion"
+Assert-Check ($result.comment -eq "Техосмотр не пройден. Не пройдены проверки: осветительные приборы.") "Russian conclusion UTF-8"
+$http = Invoke-WebRequest -UseBasicParsing "$Conclusion/conclusions/$id"
+Assert-Check ([string]$http.Headers["Content-Type"] -match "charset=utf-8") "JSON charset"
 $list = Invoke-RestMethod "$Conclusion/conclusions"
 Assert-Check (@($list | Where-Object { [long]$_.inspection_id -eq [long]$id }).Count -eq 1) "List conclusions"
 $body = @{ inspection_id = [long]$id } | ConvertTo-Json

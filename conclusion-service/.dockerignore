@@ -1,0 +1,10 @@
+.git
+.env
+.env.*
+coverage*.out
+coverage*.html
+*.exe
+*.test
+*.zip
+bin/
+tmp/
