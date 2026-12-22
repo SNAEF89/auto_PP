@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>АвтоКонтроль — учёт техосмотров</title>
+  <link rel="icon" type="image/webp" href="/logo.webp">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark"><img src="/logo.webp" alt="" width="80" height="80"></div><div><strong>АвтоКонтроль</strong><small>Учёт техосмотров</small></div></div>
+    <nav aria-label="Разделы">
+      <button class="nav-button active" data-tab="inspections" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 5V3h6v2M9 10h6M9 14h6M9 18h4"/></svg> Техосмотры</button>
+      <button class="nav-button" data-tab="vehicles"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l1.5-4A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 2l1.5 4M4 17v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-1m8 0v1a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-2"/><rect x="3" y="11" width="18" height="7" rx="2"/><path d="M6.5 14.5h2m7 0h2"/></svg> Автомобили</button>
+      <button class="nav-button" data-tab="conclusions"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8zM14 3v6h6M8 15l2.5 2.5L16 12"/></svg> Заключения</button>
+    </nav>
+    <div class="sidebar-bottom">
+      <p class="side-label">Доступность сервисов</p>
+      <div class="service-state"><span id="inspection-dot" class="dot"></span><span>Техосмотры</span><small id="inspection-health">Проверка…</small></div>
+      <div class="service-state"><span id="conclusion-dot" class="dot"></span><span>Заключения</span><small id="conclusion-health">Проверка…</small></div>
+    </div>
+  </aside>
+  <main>
+    <header class="page-header">
+      <div><h1 id="page-title">Техосмотры</h1><p id="page-subtitle">Регистрация и проверка технического состояния автомобилей.</p></div>
+      <div class="header-actions">
+        <button id="refresh" class="button secondary" type="button">↻ Обновить</button>
+        <button id="primary-action" class="button primary" type="button">+ Новый техосмотр</button>
+      </div>
+    </header>
+    <section class="summary" aria-label="Сводка">
+      <div class="metric"><span>Автомобили</span><strong id="metric-vehicles">—</strong><small>Зарегистрировано</small></div>
+      <div class="metric"><span>В работе</span><strong id="metric-drafts">—</strong><small>Черновики осмотров</small></div>
+      <div class="metric"><span>Пройдено</span><strong id="metric-passed">—</strong><small>Положительные заключения</small></div>
+      <div class="metric"><span>Не пройдено</span><strong id="metric-failed">—</strong><small>Отрицательные заключения</small></div>
+    </section>
+    <div id="notice" class="notice" role="status" hidden></div>
+    <section class="panel" aria-labelledby="table-title">
+      <div class="panel-header"><div><h2 id="table-title">Журнал техосмотров</h2><p id="table-count">Загрузка данных…</p></div>
+        <div class="filters">
+          <label class="sr-only" for="search">Поиск</label><input id="search" type="search" placeholder="Поиск по номеру, VIN или ID">
+          <label class="sr-only" for="status-filter">Статус</label><select id="status-filter"></select>
+        </div>
+      </div>
+      <div class="table-wrap"><table><thead id="table-head"></thead><tbody id="table-body"></tbody></table></div>
+      <div id="empty" class="empty" hidden><h3>Нет записей</h3><p id="empty-text">Добавьте первую запись.</p></div>
+    </section>
+    <footer><span>Система учёта результатов автомобильного техосмотра</span><span id="updated">Данные загружаются</span></footer>
+  </main>
+
+  <dialog id="modal" aria-labelledby="modal-title">
+    <form id="modal-form">
+      <div class="modal-header"><div><h2 id="modal-title"></h2><p id="modal-subtitle"></p></div><button id="modal-close" class="close" type="button" aria-label="Закрыть">×</button></div>
+      <div id="modal-content" class="modal-content"></div>
+      <div id="modal-error" class="notice error" role="alert" hidden></div>
+      <div id="modal-actions" class="modal-actions"></div>
+    </form>
+  </dialog>
+</body>
+</html>

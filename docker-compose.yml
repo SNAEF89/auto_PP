@@ -135,6 +135,24 @@ services:
       start_period: 10s
     restart: unless-stopped
 
+  web:
+    build: ./web
+    ports:
+      - "127.0.0.1:${ADMIN_PORT:-8080}:80"
+    depends_on:
+      inspection-service:
+        condition: service_healthy
+        restart: true
+      conclusion-service:
+        condition: service_healthy
+        restart: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
 volumes:
   postgres_data:
   kafka_data:
